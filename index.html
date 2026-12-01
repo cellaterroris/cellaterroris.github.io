@@ -182,7 +182,7 @@ body.inside .hud{display:flex}
 .tool.want:not(.on){border-color:#f3d27a;animation:pulse 1.4s ease-in-out infinite}
 .tool.locked{opacity:.32;position:relative}.tool.locked::after{content:"\1F512";position:absolute;top:2px;right:3px;font-size:11px}
 #r1.room.t-none .mask{opacity:1;background:#060302f4}
-#r1.solved .mask{opacity:0!important;transition:opacity 2.5s ease}#r1.solved .ring.found:not(.hint),#r1.solved .hot.found:not(.hint){border-color:transparent;box-shadow:none}
+#r1.solved .mask{opacity:0!important;transition:opacity 2.5s ease}#r1.solved .ring.found:not(.hint),#r1.solved .hot.found:not(.hint),#r2.solved .ring.found:not(.hint),#r2.solved .hot.found:not(.hint){border-color:transparent;box-shadow:none}#r2 .rings{transition:opacity 2.5s ease}#r2.solved .rings{opacity:0}
 .items li.fail{color:#ff8d7e;text-decoration:line-through}
 .items li.fail::after{content:" ✗";display:inline-block;margin-left:3px}
 .right{display:flex;gap:8px;align-items:center}
@@ -924,7 +924,7 @@ function awardKey(r,done){
 }
 const OPENING={r1:false,r2:false,r3:false};
 function unlock(r){ if(UNLOCK[r]||OPENING[r]) return; OPENING[r]=true;
-  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; if(r==='r1') solve1(); const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
+  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; if(r==='r1') solve1(); if(r==='r2') $('#r2').classList.add('solved'); const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
 
 const ORDER=['foyer','r1','r2','r3','exit'];
 const SIGN={r1:['Room I · The Sleeper','Henry Fuseli, 1781','Henry Fuseli, a Swiss painter working in London, paints a nightmare. Shown at the Royal Academy in 1782, it shocked and frightened its visitors.'],
@@ -1239,7 +1239,7 @@ $$('#c2 .hot').forEach(b=>b.onclick=()=>{
     else if(t==='pliers') fail('r2','Nothing to pull.','Not this tool.');
     else if(t==='look') R2.down={x:e.clientX,y:e.clientY} });
   c.addEventListener('pointerup',e=>{ const d=R2.down; R2.down=null; if(!d||!R2.silent||TOOL.r2!=='look'||e.target.classList.contains('hot')||$('#r2 .death')) return;
-    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10) return; wrong('r2','Nothing there.','Look closely before you click.') });
+    if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||UNLOCK.r2) return; wrong('r2','Nothing there.','Look closely before you click.') });
 })();
 function scanDone2(){
   if(R2.scanned) return; R2.scanned=true; R2.revealing=true; $('#lens2').classList.remove('on'); $('#sb2').classList.remove('on');
@@ -1250,7 +1250,7 @@ function scanDone2(){
   later('r2',7000,()=>{ rv.classList.remove('on'); R2.revealing=false; check2() });
 }
 function check2(){ if(R2.silent&&R2.found.size===3&&R2.scanned&&!R2.revealing&&!DONE.r2&&!R2.offered){ R2.offered=true; offerDecode('r2') } }
-RESET.r2=()=>{ EP.r2++; if(holdT0){holdT0=0;cancelAnimationFrame(holdRaf)} cancelAnimationFrame(R2.raf);
+RESET.r2=()=>{ EP.r2++; $('#r2').classList.remove('solved'); if(holdT0){holdT0=0;cancelAnimationFrame(holdRaf)} cancelAnimationFrame(R2.raf);
   R2.silent=false; R2.level=1; R2.found.clear(); R2.scanned=false; R2.revealing=false; R2.offered=false; R2.scan.cells.clear();
   r2.classList.remove('quiet','loud'); $('#screamBox').hidden=false; $('#earsFill').style.width='0'; $('#earsTxt').textContent='Hold to silence the voices for her';
   $$('#c2 .hot,#c2 .ring').forEach(h=>h.classList.remove('found','hint')); HS.r2=null; $('#rev2').classList.remove('on');
