@@ -125,6 +125,9 @@ body.inside .hud{display:flex}
 .hot.found{border-color:#f3e7cfaa;box-shadow:0 0 26px #f3e7cf55}
 .hot.hint:not(.found){border:2px dashed #fff;animation:pulse 1.4s ease-in-out infinite}
 .t-hand .canvas{cursor:grab}.t-scan .canvas{cursor:none}.t-pliers .canvas,.t-needle .canvas,.t-shears .canvas{cursor:crosshair}
+@media(min-width:901px){#r1 .bar,#r2 .bar{grid-template-columns:auto auto minmax(0,1fr) auto}}
+#r1 .canvas{height:min(calc(100dvh - 230px),calc((100vw - 60px) / var(--ar)))}
+#r2 .side{width:220px}
 .cart.side{width:250px;gap:8px;align-self:start;max-height:calc(100dvh - 140px);overflow:auto}
 #r3 .obj{padding:10px 12px}#r3 .obj li{font-size:13px;padding:2px 0 2px 26px}#r3 .obj .goal{margin-bottom:6px}
 #r3 .monitor{padding:6px;border-width:7px}#r3 .monitor canvas{height:52px}#r3 .dish{height:104px}#r3 .mtray{padding:8px}
@@ -461,11 +464,11 @@ body.lit .room::before{display:none}
         <div class="lens" id="lens1"></div>
       </div>
     </div>
-    <aside class="side"><div class="obj"><h3>Objectives</h3><p class="goal">Escape the nightmare: find what hides in the dark, and what hides behind it.</p><ol id="items1"><li data-i="sleeper">Find the sleeping woman</li><li data-i="demon">Find what sits on her chest</li><li data-i="horse">Find what watches from the curtains</li><li data-i="back">Turn the canvas to see its back</li><li data-i="decode">Decode the painting’s three layers</li></ol></div></aside>
   </div>
   <div class="bar">
     <div class="lh"><button class="hintbtn" data-room="r1" aria-label="Hint"><span>Hint</span></button><div class="lives" id="lives1" aria-label="Lives left: 3"></div></div>
     <div class="belt" data-room="r1" role="toolbar" aria-label="Tools"></div>
+    <ul class="items" id="items1"><li data-i="sleeper">Sleeper</li><li data-i="demon">Demon</li><li data-i="horse">Horse</li><li data-i="back">The back</li><li data-i="decode">Decode</li></ul>
     <div class="right"><button class="btn back-btn" aria-label="Go back a room">←</button><button class="btn" data-j="r1">Journal</button><button class="btn" id="decode1" data-decode="r1" hidden>Decode it</button><button class="btn solid door-btn" data-to="r2" id="door1" disabled>Door →</button></div>
   </div>
 </section>
@@ -490,7 +493,7 @@ body.lit .room::before{display:none}
         <div class="scanbar" id="sb2"><span></span></div>
       </div>
     </div>
-    <aside class="side"><div class="obj"><h3>Objectives</h3><p class="goal">Quiet the room, then uncover what Munch buried.</p><ol id="items2"><li data-i="silence">Silence the voices for her</li><li data-i="girl">Find the girl</li><li data-i="mother">Find who lies behind her</li><li data-i="shadow">Find the shadow beneath her</li><li data-i="beneath">See what lies under the paint</li><li data-i="decode">Decode the painting’s three layers</li></ol></div>
+    <aside class="side">
     <div class="scream" id="screamBox">
       <button class="ghost" id="ears"><span id="earsFill"></span><span id="earsTxt">Hold to silence the voices for her</span></button>
       <small id="earsMsg">She covers her ears. Keep holding for 5 seconds (or hold the spacebar).</small>
@@ -499,6 +502,7 @@ body.lit .room::before{display:none}
   <div class="bar">
     <div class="lh"><button class="hintbtn" data-room="r2" aria-label="Hint"><span>Hint</span></button><div class="lives" id="lives2" aria-label="Lives left: 3"></div></div>
     <div class="belt" data-room="r2" role="toolbar" aria-label="Tools"></div>
+    <ul class="items" id="items2"><li data-i="silence">Silence</li><li data-i="girl">Girl</li><li data-i="mother">Behind her</li><li data-i="shadow">The shadow</li><li data-i="beneath">Beneath</li><li data-i="decode">Decode</li></ul>
     <div class="right"><button class="btn back-btn" aria-label="Go back a room">←</button><button class="btn" data-j="r2">Journal</button><button class="btn" id="decode2" data-decode="r2" hidden>Decode it</button><button class="btn solid door-btn" data-to="r3" id="door2" disabled>Door →</button></div>
   </div>
 </section>
