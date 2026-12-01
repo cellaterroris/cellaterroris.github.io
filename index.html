@@ -173,6 +173,8 @@ body.inside .hud{display:flex}
 .items{display:flex;gap:4px 16px;flex-wrap:wrap;justify-content:center;list-style:none;margin:0;padding:0}
 .items li{font-size:17px;white-space:nowrap}
 .items li.got{text-decoration:line-through;opacity:.55}
+.items li.rv,.obj li.rv{cursor:pointer}.items li.rv:hover,.items li.rv:focus-visible{opacity:1;color:#f3d27a}.obj li.rv:hover,.obj li.rv:focus-visible{color:#fff;background:#ffffff0d;border-radius:4px}
+.items li.got.rv::after{content:"\24D8";display:inline-block;margin-left:4px;font-size:.8em;text-decoration:none;color:var(--trim,#c9a24a)}
 .guide{grid-column:1/-1;order:-5;margin:0;text-align:center;font-size:18px;line-height:1.3;color:#f6e7c4;font-family:"IM Fell English",serif}
 .guide::before{content:"\25B8\00a0";color:var(--trim,#c9a24a)}.guide b{color:#f3d27a;font-weight:600}.guide span{color:var(--dim)}
 #items1{gap:2px 12px}#items1 li{font-size:15.5px}#items1::before{content:"Objectives";flex-basis:100%;text-align:center;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);line-height:1.1}
@@ -904,7 +906,7 @@ function toast(room,h,p,ms,bad){
 function toastAfter(r,h,p,ms){ const t=$('#toast'+r.slice(1)); const wait=t&&t.classList.contains('on')?Math.max(0,(t._until||0)-performance.now()):0; later(r,wait+250,()=>toast(r,h,p,ms)) }
 function markNext(r){ const lis=$$(`#items${r.slice(1)} li`); lis.forEach(l=>l.classList.remove('next')); const nx=lis.find(l=>!l.classList.contains('got')&&!l.classList.contains('fail')); if(nx) nx.classList.add('next'); return nx }
 function fail(room,h,p){ SFX.no(); toast(room,h,p,3000,true) }
-function tick(room,key,cls){ const li=$(`#items${room.slice(1)} [data-i="${key}"]`); if(li) li.classList.add(cls||'got'); markNext(room) }
+function tick(room,key,cls){ const li=$(`#items${room.slice(1)} [data-i="${key}"]`); if(li){ li.classList.add(cls||'got'); if(REVIEW[room]&&REVIEW[room][key]){ li.classList.add('rv'); li.tabIndex=0; li.setAttribute('role','button'); li.title='Click to read this again' } } markNext(room) }
 function titleCard(room,h,sub){ if(lit) return; const el=document.createElement('div'); el.className='title-card'; el.innerHTML=`<div><h2>${h}</h2><p>${sub}</p></div>`; $('#'+room).appendChild(el); setTimeout(()=>el.remove(),3200) }
 const UNLOCK={r1:false,r2:false,r3:false};
 const KEYS={r1:false,r2:false,r3:false}, KEYFOR={r1:'Room II',r2:'Room III',r3:'the Exit Hall'};
@@ -1018,6 +1020,7 @@ const DECODE={
 const DONE={r1:false,r2:false}; let decRoom=null, decSel=null;
 function openDecode(r){
   decRoom=r; decSel=null; const d=DECODE[r]; $('#decMsg').textContent=''; $('#decDone').hidden=true;
+  if(DONE[r]){ $('#slots').innerHTML=d.map((x,i)=>`<button class="slot filled" disabled><b>Layer ${i+1}<br>${x[0]}</b><span>${x[1]}</span></button>`).join(''); $('#cards').innerHTML=''; $('#decMsg').textContent='Your reading of this painting.'; openModal('decode'); return }
   $('#slots').innerHTML=d.map((x,i)=>`<button class="slot" data-s="${i}"><b>Layer ${i+1}<br>${x[0]}</b><span>…</span></button>`).join('');
   const order=[2,0,1]; $('#cards').innerHTML=order.map(i=>`<button class="card" data-c="${i}">${d[i][1]}</button>`).join('');
   $$('#cards .card').forEach(c=>c.onclick=()=>{ $$('#cards .card').forEach(x=>x.classList.remove('sel')); c.classList.add('sel'); decSel=+c.dataset.c });
@@ -1065,7 +1068,7 @@ function die(r){
   $('#'+r).appendChild(d); const b=d.querySelector('button'); b.focus();
   b.onclick=()=>{ d.remove(); RESET[r](); LIVES[r]=3; COOL[r]=0; renderLives(r); if(!lit&&SOUND[r]) SOUND[r](); ROOM[r].enter() };
 }
-function resetItems(r){ $$(`#items${r.slice(1)} li`).forEach(li=>li.classList.remove('got','fail')); markNext(r) }
+function resetItems(r){ $$(`#items${r.slice(1)} li`).forEach(li=>{ li.classList.remove('got','fail','rv'); li.removeAttribute('tabindex'); li.removeAttribute('role'); li.removeAttribute('title') }); markNext(r) }
 ['r1','r2','r3'].forEach(markNext); belt2(false);
 const HS={r1:null,r2:null,r3:null};
 function hintStage(r,k){ const second=HS[r]===k; HS[r]=k; return second }
@@ -1113,7 +1116,7 @@ function guide1(){ const g=$('#guide1'); if(!g) return; const n=R1.found.size, t
   else if(!R1.backSeen){ s=tool==='hand'?'Press and hold the painting to turn it over.':'Something is behind the canvas. Click the <b>Hand</b> in your tools below.'; if(tool!=='hand') want='hand' }
   else if(!DONE.r1) s='Click <b>Decode it</b>. Match each card to its layer of meaning.';
   else if(!UNLOCK.r1) s='The key is yours.';
-  else s='Click <b>Door →</b> to go on to Room II.';
+  else s='Click <b>Door →</b> to go on. <span>Click any finished objective to read it again.</span>';
   if(g._s!==s){ g._s=s; g.innerHTML=s }
   $$('.belt[data-room="r1"] .tool').forEach(b=>{ b.classList.toggle('want',b.dataset.tool===want); const lk=b.dataset.tool==='pliers'&&n<3; b.classList.toggle('locked',lk); b.setAttribute('aria-disabled',lk); b.title=lk?'Locked: use the Candle first':'' }) }
 setInterval(()=>{ if(current==='r1') guide1() },300);
@@ -1130,6 +1133,24 @@ ROOM.r1={
 RESET.r1=()=>{ EP.r1++; R1.found.clear(); R1.turned=false; R1.backSeen=false; R1.offered=false;
   $('#flip1').classList.remove('turned','strain'); $('#m1').style.opacity=''; $$('#c1 .hot').forEach(h=>{h.hidden=false;h.classList.remove('found','hint')}); $$('#c1 .ring').forEach(x=>{x.hidden=false;x.classList.remove('found','hint')}); HS.r1=null;
   $('#lens1').classList.remove('on'); $$('#r1 .holdring').forEach(x=>x.remove()); resetItems('r1'); DONE.r1=false; $('#decode1').hidden=true; $('#decode1').classList.remove('pulse'); lockDoor('r1'); setTool('r1','look') };
+
+/* ================= REVIEW: click a finished objective to read its explanation again ================= */
+const REVIEW={
+  r1:{sleeper:()=>F1.sleeper, demon:()=>F1.demon, horse:()=>F1.horse, back:()=>['A woman on the back','Often thought to be Anna Landolt, whom Fuseli loved, but who was engaged to another man.'], decode:'decode'},
+  r2:{silence:()=>['The silence','Covered ears: shutting out what you can’t bear. The gesture of <i>The Scream</i>, without the scream.'], girl:()=>F2.girl, mother:()=>F2.mother, shadow:()=>F2.shadow,
+      beneath:()=>['Beneath the paint','<i>Girl and Three Male Heads</i>, found under this canvas in 2005. Why Munch set it aside is still not clear.'], decode:'decode'},
+  r3:{nails:()=>['The nails return.','Pulling them can’t heal her. The nails make her pain almost physical.'], column:()=>['The broken column','A cracked column for a spine. The stitches tear; it keeps cracking underneath. It won’t hold.'],
+      brace:()=>['The steel brace','Without it, she can’t stand. The strap holds and the brace stays: her stillness is forced.']}
+};
+function review(r,k){ const v=REVIEW[r]&&REVIEW[r][k]; if(!v||$('#'+r+' .death')) return; if(v==='decode'){ openDecode(r); return }
+  const [h,p]=v(); toast(r,h,p,5000); SFX.say(k);
+  const show=(sel,ms)=>{ const hs=$$(sel); hs.forEach(x=>x.classList.add('hint')); later(r,ms,()=>hs.forEach(x=>x.classList.remove('hint'))) };
+  if(r==='r1'&&['sleeper','demon','horse'].includes(k)&&!R1.turned){ show(`#c1 .hot[data-k="${k}"]:not(.hitonly),#c1 .ring[data-ring="${k}"]`,3500); $('#m1').style.opacity=.35; later('r1',3500,()=>{ if(!R1.turned) $('#m1').style.opacity='' }) }
+  if(r==='r2'&&['girl','mother','shadow'].includes(k)) show(`#c2 .hot[data-k="${k}"]:not(.hitonly),#c2 .ring[data-ring="${k}"]`,3500);
+  if(r==='r2'&&k==='beneath'&&!R2.revealing){ R2.revealing=true; $('#rev2').classList.add('on'); later('r2',6000,()=>{ $('#rev2').classList.remove('on'); R2.revealing=false }) }
+}
+document.addEventListener('click',e=>{ const li=e.target.closest('#items1 li.rv,#items2 li.rv,#items3 li.rv'); if(li) review('r'+li.closest('[id^=items]').id.slice(5),li.dataset.i) });
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const li=e.target.closest&&e.target.closest('li.rv'); if(!li) return; e.preventDefault(); review('r'+li.closest('[id^=items]').id.slice(5),li.dataset.i) });
 
 /* ================= ROOM II · 1899 ================= */
 /* tasks, any order: silence the voices (hold) · find girl, mother, shadow (lamp) · scan beneath (scanner) · then decode */
