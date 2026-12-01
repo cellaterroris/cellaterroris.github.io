@@ -39,6 +39,20 @@ body.inside .hud{display:flex}
 .hud nav{display:flex;margin-inline:auto;flex-wrap:wrap;justify-content:center}
 .hud nav button{background:none;border:0;min-height:44px;padding:0 9px;color:var(--dim);font-size:16px}
 .hud nav button.cur{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.keyring{display:flex;gap:5px;align-items:center;margin-right:4px}
+.kslot{width:28px;height:42px;display:grid;place-items:center;border-radius:6px;background:#0008;box-shadow:inset 0 0 0 1px #ffffff22;transition:box-shadow .5s,background .5s}
+.kslot img{width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 .6px #f3e7cfcc) drop-shadow(0 0 .6px #f3e7cf88);opacity:.6;transition:filter .6s,opacity .6s}
+.kslot.got{background:#2a1c0ecc;box-shadow:inset 0 0 0 1px #c9a24a,0 0 12px #f3d27a66}
+.kslot.got img{filter:drop-shadow(0 0 4px #f3d27aaa);opacity:1}
+.keyfx{position:fixed;inset:0;z-index:85;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#000a,#000d 75%);animation:fadein .5s}
+.keyfx .kbox{display:grid;justify-items:center;gap:14px}
+.keyfx .kglow{position:absolute;left:50%;top:45%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(circle,#f3d27a66,#f3d27a00 65%);animation:kglow 1.6s ease-in-out infinite}
+.keyfx img{position:relative;height:min(42vh,340px);filter:drop-shadow(0 0 18px #f3d27a88) drop-shadow(0 20px 30px #000);animation:keyin .9s cubic-bezier(.2,1.4,.4,1)}
+.keyfx p{position:relative;margin:0;font:500 clamp(26px,3.6vw,40px) "Cormorant Garamond",serif;color:#f3e7cf;text-shadow:0 2px 12px #000;transition:opacity .3s}
+.keyfx.fly{background:#0000;transition:background .6s}.keyfx.fly .kglow,.keyfx.fly p{opacity:0;transition:opacity .3s}
+@keyframes keyin{from{transform:scale(.2) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes kglow{50%{transform:scale(1.15);opacity:.7}}
+@media(max-width:760px){.kslot{width:22px;height:34px}}
 .pill{background:none;border:1px solid #fff3;border-radius:22px;min-height:44px;padding:0 14px;white-space:nowrap}
 .lights{background:var(--glow);color:#1a1410;border:0;border-radius:22px;min-height:44px;padding:0 16px;font-weight:600;white-space:nowrap;box-shadow:0 0 22px #f3e7cf66}
 @media(max-width:760px){.hud{flex-wrap:wrap;justify-content:flex-end}.brand{display:none}.hud nav{order:3;width:100%;margin:0;flex-wrap:nowrap;overflow-x:auto}.hud nav button{flex:none}}
@@ -398,6 +412,7 @@ body.lit .room::before{display:none}
 <header class="hud">
   <span class="brand">Cella Terroris</span>
   <nav id="nav" aria-label="Rooms"><button data-go="r1">I · 1781</button><button data-go="r2">II · 1899</button><button data-go="r3">III · 1944</button><button data-go="exit">Exit</button></nav>
+  <div class="keyring" id="keyring" aria-label="Keys collected: 0 of 3"><span class="kslot" data-k="r1" title="Key I"><img src="key.png" alt=""></span><span class="kslot" data-k="r2" title="Key II"><img src="key.png" alt=""></span><span class="kslot" data-k="r3" title="Key III"><img src="key.png" alt=""></span></div>
   <button class="pill" id="mute" aria-pressed="false">Sound on</button>
   <button class="lights" id="lightsBtn">Lights on</button>
 </header>
@@ -682,6 +697,7 @@ const SFX={
   snip:()=>{[0,.18,.36].forEach(d=>{blip('square',2600,.05,.002,.06,null,now()+d);puff('highpass',4000,.12,.002,.05,null,now()+d)})},
   creak:()=>{if(!A.ctx)return;const t=now(),g=gain(0,A.master),o=A.ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+.5);o.frequency.linearRampToValueAtTime(90,t+1.1);const lfo=A.ctx.createOscillator();lfo.frequency.value=23;lfo.connect(gain(30,o.frequency));o.connect(filt('bandpass',900,3,g));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.1);g.gain.linearRampToValueAtTime(0,t+1.2);o.start(t);lfo.start(t);o.stop(t+1.3);lfo.stop(t+1.3)},
   scan:()=>blip('sine',1800,.02,.002,.05),
+  key:()=>{ if(!A.ctx) return; [784,988,1175,1568,1976].forEach((f,i)=>blip('triangle',f,.07,.005,2.2,A.master,now()+i*.09)); puff('highpass',6000,.05,.3,1.2,A.master) },
   flatline:()=>blip('sine',880,.05,.01,1.6),
   lose:()=>{ if(!A.ctx) return; blip('sine',220,.3,.005,.6,A.master,0,55); puff('lowpass',400,.35,.005,.3,A.master) },
   death:()=>{ if(!A.ctx) return; const t=now(),g=gain(0,A.master),o=A.ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(28,t+2.8); o.connect(filt('lowpass',500,1,g)); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.1); g.gain.linearRampToValueAtTime(0,t+3); o.start(t); o.stop(t+3.1) },
@@ -800,7 +816,20 @@ function fail(room,h,p){ SFX.no(); toast(room,h,p,3000,true) }
 function tick(room,key,cls){ const li=$(`#items${room.slice(1)} [data-i="${key}"]`); if(li) li.classList.add(cls||'got'); markNext(room) }
 function titleCard(room,h,sub){ if(lit) return; const el=document.createElement('div'); el.className='title-card'; el.innerHTML=`<div><h2>${h}</h2><p>${sub}</p></div>`; $('#'+room).appendChild(el); setTimeout(()=>el.remove(),3200) }
 const UNLOCK={r1:false,r2:false,r3:false};
-function unlock(r){ UNLOCK[r]=true; const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'A door creaks open.','Click Door → or press the → key.',5000) }
+const KEYS={r1:false,r2:false,r3:false}, KEYFOR={r1:'Room II',r2:'Room III',r3:'the Exit Hall'};
+function keyLabel(){ const n=Object.values(KEYS).filter(Boolean).length; $('#keyring').setAttribute('aria-label',`Keys collected: ${n} of 3`) }
+function awardKey(r,done){
+  if(KEYS[r]){ done(); return } KEYS[r]=true;
+  const fx=document.createElement('div'); fx.className='keyfx'; fx.innerHTML=`<div class="kglow"></div><div class="kbox"><img src="key.png" alt="An old iron key"><p>You found the key to ${KEYFOR[r]}.</p></div>`;
+  document.body.appendChild(fx); SFX.key(); const img=fx.querySelector('img');
+  setTimeout(()=>{ const slot=$(`.kslot[data-k="${r}"]`), sr=slot.getBoundingClientRect(), b=img.getBoundingClientRect();
+    img.style.animation='none'; img.style.transition='transform .9s cubic-bezier(.5,0,.2,1)';
+    img.style.transform=`translate(${sr.left+sr.width/2-(b.left+b.width/2)}px,${sr.top+sr.height/2-(b.top+b.height/2)}px) scale(${sr.height/b.height})`; fx.classList.add('fly');
+    setTimeout(()=>{ fx.remove(); if(KEYS[r]) slot.classList.add('got'); keyLabel(); SFX.clink(); done() },reduce?0:950) },reduce?300:2300);
+}
+const OPENING={r1:false,r2:false,r3:false};
+function unlock(r){ if(UNLOCK[r]||OPENING[r]) return; OPENING[r]=true;
+  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
 
 const ORDER=['foyer','r1','r2','r3','exit'];
 const SIGN={r1:['Room I · The Sleeper','London, 1781','Henry Fuseli, a Swiss painter working in London, paints a dream so frightening it becomes the sensation of the next year’s exhibition.'],
@@ -939,7 +968,7 @@ function resetItems(r){ $$(`#items${r.slice(1)} li`).forEach(li=>li.classList.re
 ['r1','r2','r3'].forEach(markNext);
 const HS={r1:null,r2:null,r3:null};
 function hintStage(r,k){ const second=HS[r]===k; HS[r]=k; return second }
-function lockDoor(r){ UNLOCK[r]=false; const d=$('#door'+r.slice(1)); d.disabled=true; d.classList.remove('pulse') }
+function lockDoor(r){ UNLOCK[r]=false; OPENING[r]=false; KEYS[r]=false; const ks=$(`.kslot[data-k="${r}"]`); if(ks) ks.classList.remove('got'); keyLabel(); const d=$('#door'+r.slice(1)); d.disabled=true; d.classList.remove('pulse') }
 const RESET={};
 
 /* ================= ROOM I · 1781 ================= */
