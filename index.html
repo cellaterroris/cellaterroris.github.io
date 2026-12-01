@@ -182,6 +182,7 @@ body.inside .hud{display:flex}
 .tool.want:not(.on){border-color:#f3d27a;animation:pulse 1.4s ease-in-out infinite}
 .tool.locked{opacity:.32;position:relative}.tool.locked::after{content:"\1F512";position:absolute;top:2px;right:3px;font-size:11px}
 #r1.room.t-none .mask{opacity:1;background:#060302f4}
+#r1.solved .mask{opacity:0!important;transition:opacity 2.5s ease}#r1.solved .ring.found:not(.hint),#r1.solved .hot.found:not(.hint){border-color:transparent;box-shadow:none}
 .items li.fail{color:#ff8d7e;text-decoration:line-through}
 .items li.fail::after{content:" ✗";display:inline-block;margin-left:3px}
 .right{display:flex;gap:8px;align-items:center}
@@ -205,6 +206,7 @@ body.inside .hud{display:flex}
 .page dl{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px 14px;margin:0}
 .page dt{font-style:italic;color:#6b5437;font-size:15px;padding-top:2px}
 .page dd{margin:0}
+.page h3 small{font-size:14px;font-weight:400;color:#8a6f4c;margin-left:8px;letter-spacing:.04em}.page .found .nf{color:#a89070;font-style:italic}
 .side{display:grid;gap:12px;width:250px;align-self:center}
 .obj{background:#0b0807d9;border:1px solid var(--trim,#b8913c);border-radius:6px;padding:14px 16px;box-shadow:0 14px 30px #000a}
 .obj h3{font-size:22px;margin:0 0 4px}
@@ -922,7 +924,7 @@ function awardKey(r,done){
 }
 const OPENING={r1:false,r2:false,r3:false};
 function unlock(r){ if(UNLOCK[r]||OPENING[r]) return; OPENING[r]=true;
-  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
+  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; if(r==='r1') solve1(); const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
 
 const ORDER=['foyer','r1','r2','r3','exit'];
 const SIGN={r1:['Room I · The Sleeper','Henry Fuseli, 1781','Henry Fuseli, a Swiss painter working in London, paints a nightmare. Shown at the Royal Academy in 1782, it shocked and frightened its visitors.'],
@@ -1010,7 +1012,21 @@ function closeModals(){ const open=$$('.modal.on').map(m=>m.id); $$('.modal').fo
   try{ if(open.includes('decode')&&decRoom&&DONE[decRoom]&&!UNLOCK[decRoom]) unlock(decRoom); if(open.includes('compare')&&R3.cmp) check3() }catch(e){} }
 $$('[data-close]').forEach(b=>b.onclick=closeModals); $('#decGo').onclick=closeModals; $('#cmpGo').onclick=closeModals;
 $$('.modal').forEach(m=>m.onclick=e=>{ if(e.target===m) closeModals() });
-$$('[data-j]').forEach(b=>b.onclick=()=>{ $('#jBody').innerHTML=J[b.dataset.j]; openModal('journal') });
+/* every explanation the player has unlocked, kept in the Journal so it can be read again */
+function discoveries(r){
+  const end3=['You can’t fix her.','No one could. In April 1944 she wrote of an iron corset and an operation she feared. So she painted it, posed like a martyr, and looked straight back at us.'];
+  const L={
+    r1:[[F1.sleeper,R1.found.has('sleeper')],[F1.demon,R1.found.has('demon')],[F1.horse,R1.found.has('horse')],[REVIEW.r1.back(),R1.backSeen]],
+    r2:[[REVIEW.r2.silence(),R2.silent],[F2.girl,R2.found.has('girl')],[F2.mother,R2.found.has('mother')],[F2.shadow,R2.found.has('shadow')],[REVIEW.r2.beneath(),R2.scanned]],
+    r3:[[REVIEW.r3.nails(),R3.tried.nails],[REVIEW.r3.column(),R3.tried.column],[REVIEW.r3.brace(),R3.tried.brace],[end3,R3.ended],
+        [['Under the scanner','No second painting. The hidden layer is her. She opened her own body for you.'],R3.scanned],
+        ...Object.keys(CMPQ).map(o=>[[CMPQ[o].q,CMPQ[o].ans],CMP[o]])]
+  }[r]; if(!L) return '';
+  const n=L.filter(x=>x[1]).length;
+  return `<h3>What you found <small>${n} of ${L.length}</small></h3><dl class="found">`+
+    L.map(([[h,p],ok])=>ok?`<dt>${h}</dt><dd>${p}</dd>`:'<dt class="nf">Not found yet</dt><dd class="nf">…</dd>').join('')+'</dl>';
+}
+$$('[data-j]').forEach(b=>b.onclick=()=>{ $('#jBody').innerHTML=J[b.dataset.j]+discoveries(b.dataset.j); openModal('journal') });
 
 /* decode mini-game: three layers of meaning (iconographic method) */
 const DECODE={
@@ -1053,6 +1069,7 @@ const HEART='<path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-
 function renderLives(r){ const el=$('#lives'+r.slice(1)); if(!el) return; el.innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 22" class="${i<LIVES[r]?'':'lost'}">${HEART}</svg>`).join(''); el.setAttribute('aria-label','Lives left: '+LIVES[r]) }
 ['r1','r2','r3'].forEach(renderLives);
 function wrong(r,h,p){
+  if(UNLOCK[r]){ fail(r,h,p); return }
   const t=performance.now(); if(t<COOL[r]){ fail(r,h,p); return }
   COOL[r]=t+900; LIVES[r]=Math.max(0,LIVES[r]-1); renderLives(r); SFX.no(); SFX.lose();
   const room=$('#'+r); room.classList.remove('hurtflash'); void room.offsetWidth; room.classList.add('hurtflash');
@@ -1093,6 +1110,7 @@ const R1={found:new Set(),turned:false,backSeen:false,offered:false};
   });
   c.addEventListener('pointerup',e=>{ const d=R1.down; R1.down=null; if(!d||TOOL.r1!=='look'||e.target.classList.contains('hot')||$('#r1 .death')) return;
     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10) return;
+    if(UNLOCK.r1) return;
     if(R1.turned) toast('r1','This is the back.','Turn the canvas to the front to keep searching.',2600);
     else wrong('r1','Nothing there.','Look closely before you click.') });
 })();
@@ -1116,10 +1134,11 @@ function guide1(){ const g=$('#guide1'); if(!g) return; const n=R1.found.size, t
   else if(!R1.backSeen){ s=tool==='hand'?'Press and hold the painting to turn it over.':'Something is behind the canvas. Click the <b>Hand</b> in your tools below.'; if(tool!=='hand') want='hand' }
   else if(!DONE.r1) s='Click <b>Decode it</b>. Match each card to its layer of meaning.';
   else if(!UNLOCK.r1) s='The key is yours.';
-  else s='Click <b>Door →</b> to go on. <span>Click any finished objective to read it again.</span>';
+  else s='Click <b>Door →</b> to go on. <span>Everything you found is in the Journal.</span>';
   if(g._s!==s){ g._s=s; g.innerHTML=s }
   $$('.belt[data-room="r1"] .tool').forEach(b=>{ b.classList.toggle('want',b.dataset.tool===want); const lk=b.dataset.tool==='pliers'&&n<3; b.classList.toggle('locked',lk); b.setAttribute('aria-disabled',lk); b.title=lk?'Locked: use the Candle first':'' }) }
 setInterval(()=>{ if(current==='r1') guide1() },300);
+function solve1(){ $('#r1').classList.add('solved'); if(R1.turned) turn1() }
 function check1(){ if(R1.found.size===3&&R1.backSeen&&!DONE.r1&&!R1.offered){ R1.offered=true; later('r1',2600,()=>offerDecode('r1')) } }
 ROOM.r1={
   enter(){ markNext('r1'); guide1(); if(!DONE.r1) titleCard('r1','The Sleeper','Henry Fuseli · 1781 · Find what hides in the dark, and what hides behind it.') },
@@ -1130,7 +1149,7 @@ ROOM.r1={
     if(k==='back'||R1.turned){ setTool('r1','hand'); toast('r1',k==='back'?'Look behind it.':'Turn it back.','With the Hand, press and hold the canvas.',4000); return }
     setTool('r1','look'); const hs=$$(`#c1 .hot[data-k="${k}"],#c1 .ring[data-ring="${k}"]`); hs.forEach(h=>h.classList.add('hint')); $('#m1').style.opacity=.35; later('r1',3500,()=>{hs.forEach(h=>h.classList.remove('hint'));if(!R1.turned)$('#m1').style.opacity=''}) }
 };
-RESET.r1=()=>{ EP.r1++; R1.found.clear(); R1.turned=false; R1.backSeen=false; R1.offered=false;
+RESET.r1=()=>{ EP.r1++; $('#r1').classList.remove('solved'); R1.found.clear(); R1.turned=false; R1.backSeen=false; R1.offered=false;
   $('#flip1').classList.remove('turned','strain'); $('#m1').style.opacity=''; $$('#c1 .hot').forEach(h=>{h.hidden=false;h.classList.remove('found','hint')}); $$('#c1 .ring').forEach(x=>{x.hidden=false;x.classList.remove('found','hint')}); HS.r1=null;
   $('#lens1').classList.remove('on'); $$('#r1 .holdring').forEach(x=>x.remove()); resetItems('r1'); DONE.r1=false; $('#decode1').hidden=true; $('#decode1').classList.remove('pulse'); lockDoor('r1'); setTool('r1','look') };
 
