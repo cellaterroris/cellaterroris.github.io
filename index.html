@@ -588,7 +588,7 @@ body.lit .room::before{display:none}
     <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="again">Walk through again</button></div>
     <details class="src">
       <summary>Credits and sources</summary>
-      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
+      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
       <p>Fuseli, Henry. <i>The Nightmare</i>. 1781. Oil on canvas, 101.7 × 127.1 cm. Detroit Institute of Arts.</p>
       <p>Munch, Edvard. <i>The Child and Death</i>. 1899. Oil on canvas, 100 × 90 cm. Kunsthalle Bremen.</p>
       <p>Kahlo, Frida. <i>The Broken Column</i>. 1944. Oil on canvas mounted on Masonite, 39.8 × 30.5 cm. Museo Dolores Olmedo, Mexico City.</p>
@@ -681,7 +681,7 @@ function initAudio(){
     const len=A.ctx.sampleRate*2, b=A.ctx.createBuffer(1,len,A.ctx.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=Math.random()*2-1; A.noise=b;
     /* recorded sounds (credited in the Exit Hall); each falls back to a synthesized one if it fails to load */
-    ['sfx-key','sfx-door','sfx-tray','sfx-whispers','sfx-demon','sfx-horse','sfx-sigh','sfx-moan','sfx-nail','sfx-crack1','sfx-crack2','sfx-tear','sfx-snip1','sfx-snip2','sfx-snip3','sfx-thread','sfx-beep','sfx-flatline'].forEach(n=>fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.clips[n]=buf}).catch(()=>{}));
+    ['sfx-key','sfx-door','sfx-tray','sfx-whispers','sfx-demon','sfx-horse','sfx-sigh','sfx-cry','sfx-moan','sfx-nail','sfx-crack1','sfx-crack2','sfx-tear','sfx-snip1','sfx-snip2','sfx-snip3','sfx-thread','sfx-beep','sfx-flatline'].forEach(n=>fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.clips[n]=buf}).catch(()=>{}));
     fetch('scream.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.scream=buf}).catch(()=>{});
   }catch(e){A.ctx=null}
 }
@@ -720,7 +720,7 @@ const SFX={
   scan:()=>blip('sine',1800,.02,.002,.05),
   key:()=>{ if(!A.ctx) return; puff('highpass',6000,.05,.3,1.2,A.master); setTimeout(()=>{ if(!clip('sfx-key',1)) [784,988,1175,1568].forEach((f,i)=>blip('triangle',f,.07,.005,2.2,A.master,now()+i*.09)) },450) },
   flatline:()=>{ if(!clip('sfx-flatline',.09)) blip('sine',880,.05,.01,1.6) },
-  say:k=>{ const m={demon:['sfx-demon',.75],horse:['sfx-horse',.5],girl:['sfx-sigh',1.4]}[k]; if(m) clip(m[0],m[1]) },
+  say:k=>{ const m={sleeper:['sfx-sigh',1.4],demon:['sfx-demon',.75],horse:['sfx-horse',.5],girl:['sfx-cry',1]}[k]; if(m) clip(m[0],m[1]) },
   lose:()=>{ if(!A.ctx) return; blip('sine',220,.3,.005,.6,A.master,0,55); puff('lowpass',400,.35,.005,.3,A.master) },
   death:()=>{ if(!A.ctx) return; const t=now(),g=gain(0,A.master),o=A.ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(28,t+2.8); o.connect(filt('lowpass',500,1,g)); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.1); g.gain.linearRampToValueAtTime(0,t+3); o.start(t); o.stop(t+3.1) },
   crack:()=>{ if(clip(pick(['sfx-crack1','sfx-crack2']),.5,{rate:.8+Math.random()*.35,pan:Math.random()*1.4-.7})) return; puff('highpass',1500,.4,.005,.25,A.master); blip('sine',60,.3,.01,.4,A.master) },
