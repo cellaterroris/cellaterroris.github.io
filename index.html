@@ -265,6 +265,16 @@ body.inside .hud{display:flex}
 .g-s{margin:0;font-size:15px;color:var(--dim)}@keyframes breathe{50%{opacity:.72;letter-spacing:.015em}}
 .narr{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px}.narr i{display:inline-block;width:3px;height:12px;background:currentColor;animation:eq .9s ease-in-out infinite}.narr i:nth-child(2){animation-delay:-.3s}.narr i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{50%{transform:scaleY(.35)}}
+.subs{position:fixed;left:0;right:0;bottom:max(7vh,26px);z-index:60;pointer-events:none;display:grid;justify-items:center;padding:0 6vw;opacity:0;transition:opacity .8s}
+.subs.on{opacity:1}.subs::before{content:"";grid-area:1/1;align-self:start;width:64px;height:1px;margin-top:-16px;background:linear-gradient(90deg,#0000,#c9a24a,#0000)}
+.subs .cue{grid-area:1/1;max-width:40ch;text-wrap:balance;font-family:"Cormorant Garamond",Garamond,serif;font-style:italic;font-size:clamp(23px,2.5vw,34px);line-height:1.28;text-align:center;color:#efe4cf;
+  text-shadow:0 0 22px #000,0 0 6px #000,0 2px 3px #000;transition:opacity .55s ease,filter .55s ease,transform .55s ease}
+.subs .cue.out{opacity:0;filter:blur(4px);transform:translateY(-8px)}
+.subs .w{display:inline-block;opacity:0;filter:blur(7px);transform:translateY(5px);animation:ink .8s cubic-bezier(.2,.7,.2,1) forwards}
+.subs .em{color:#e6493b;text-shadow:0 0 16px #8f2219,0 0 4px #000,0 2px 3px #000}
+.subs .nm{font-style:normal;font-variant:small-caps;letter-spacing:.05em;color:#e8c77a}
+@keyframes ink{to{opacity:1;filter:blur(0);transform:none}}
+@media(prefers-reduced-motion:reduce){.subs .w{animation:none;opacity:1;filter:none;transform:none}.subs .cue{transition:opacity .3s}}
 .thesis{max-width:60ch;margin:14px auto 0;font-size:19px}
 .thesis b{color:#f3d0c8}
 .placard{max-width:46ch;margin:6px auto 0;font-size:18px;color:#e8dccb;font-style:italic}
@@ -436,6 +446,7 @@ body.lit .room::before{display:none}
 
 <!-- FOYER -->
 <div class="gate" id="gate" role="dialog" aria-label="Enter the gallery"><div><p class="g-k">A haunted gallery</p><h2 class="g-t">Cella Terroris</h2><button class="btn solid" id="gateGo">Enter the gallery</button><p class="g-s">Turn your sound on. Headphones recommended.</p></div></div>
+<div class="subs" id="subs" aria-hidden="true"></div>
 <section class="scene on" id="foyer">
   <div class="foyer-in">
     <div>
@@ -595,7 +606,7 @@ body.lit .room::before{display:none}
     <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="again">Walk through again</button></div>
     <details class="src">
       <summary>Credits and sources</summary>
-      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Foyer music: an original music-box lullaby composed in code for this project. Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
+      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Narration by Mico Uy. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Foyer music: an original music-box lullaby composed in code for this project. Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
       <p>Fuseli, Henry. <i>The Nightmare</i>. 1781. Oil on canvas, 101.7 × 127.1 cm. Detroit Institute of Arts.</p>
       <p>Munch, Edvard. <i>The Child and Death</i>. 1899. Oil on canvas, 100 × 90 cm. Kunsthalle Bremen.</p>
       <p>Kahlo, Frida. <i>The Broken Column</i>. 1944. Oil on canvas mounted on Masonite, 39.8 × 30.5 cm. Museo Dolores Olmedo, Mexico City.</p>
@@ -750,11 +761,26 @@ const SFX={
     src.start(t); vib.start(t); br.start(t,Math.random()); [src,vib,br].forEach(n=>n.stop(t+dur+.05));
   }
 };
+const SUBS=[[.45,2.86,'Cella Terroris.'],[2.86,5.48,'The chamber of terror.'],[5.48,8.8,'Three rooms you should not enter.'],[8.8,12.7,'Our theme is *horror in trauma.*'],
+  [12.7,16.56,'_Fuseli,_ _Munch_ and _Kahlo_'],[16.56,20.33,'each turned a terror they couldn’t put into words'],[20.33,21.79,'into a painting.'],
+  [21.79,26.45,'To escape each room, you have to truly look:'],[26.45,29.75,'find what’s hidden, pick the right tool,'],[29.75,34.7,'and read the painting like an art historian.']];
+const SUB={raf:0,t0:0,i:-1};
+function showCue(k){ const box=$('#subs'); box.querySelectorAll('.cue:not(.out)').forEach(o=>{ o.classList.add('out'); setTimeout(()=>o.remove(),650) }); if(k<0) return;
+  const [a,b,txt]=SUBS[k], words=txt.split(' '), spread=Math.max(.3,(b-a-.5)*.78), el=document.createElement('div'); el.className='cue'; let mode='';
+  words.forEach((w,i)=>{ let cls=mode; if(w.startsWith('*')){cls=mode='em';w=w.slice(1)} if(w.startsWith('_')){cls='nm';w=w.slice(1)}
+    let end=false; if(w.endsWith('*')||w.endsWith('*.')||w.includes('*')){ end=true; w=w.replace('*','') } w=w.replace(/_/g,'');
+    const sp=document.createElement('span'); sp.className='w'+(cls?' '+cls:''); sp.textContent=w; sp.style.animationDelay=(i/words.length*spread).toFixed(2)+'s'; el.appendChild(sp); if(i<words.length-1) el.appendChild(document.createTextNode(' '));
+    if(end) mode='' });
+  box.appendChild(el) }
+function runSubs(t0){ cancelAnimationFrame(SUB.raf); SUB.t0=t0; SUB.i=-1; $('#subs').classList.add('on');
+  const tick=()=>{ if(!NARR.src){ hideSubs(); return } const t=now()-SUB.t0; let k=-1; SUBS.forEach(([a,b],j)=>{ if(t>=a&&t<b) k=j });
+    if(k!==SUB.i){ SUB.i=k; showCue(k) } SUB.raf=requestAnimationFrame(tick) }; tick() }
+function hideSubs(){ cancelAnimationFrame(SUB.raf); SUB.i=-1; showCue(-1); $('#subs').classList.remove('on') }
 function playNarration(){ getBuf('narration').then(buf=>{ if(!buf||current!=='foyer'||NARR.src) return;
   const s=A.ctx.createBufferSource(); s.buffer=buf; const g=gain(1,A.master); s.connect(g); NARR.src=s; NARR.g=g;
   s.onended=()=>{ if(NARR.src!==s) return; NARR.src=null; $('#skipNarr').hidden=true; if(A.scene&&A.scene.api.duck) A.scene.api.duck(false) };
-  if(A.scene&&A.scene.api.duck) A.scene.api.duck(true); $('#skipNarr').hidden=false; s.start(now()+.05) }) }
-function stopNarration(){ $('#skipNarr').hidden=true; const s=NARR.src; if(!s) return; NARR.src=null; const t=now();
+  if(A.scene&&A.scene.api.duck) A.scene.api.duck(true); $('#skipNarr').hidden=false; const t0=now()+.05; s.start(t0); runSubs(t0) }) }
+function stopNarration(){ $('#skipNarr').hidden=true; hideSubs(); const s=NARR.src; if(!s) return; NARR.src=null; const t=now();
   NARR.g.gain.cancelScheduledValues(t); NARR.g.gain.setValueAtTime(NARR.g.gain.value,t); NARR.g.gain.linearRampToValueAtTime(0,t+.8); setTimeout(()=>{try{s.stop()}catch(e){}},900);
   if(A.scene&&A.scene.api.duck) A.scene.api.duck(false) }
 const SOUND={
