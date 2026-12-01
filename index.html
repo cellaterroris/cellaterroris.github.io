@@ -588,7 +588,7 @@ body.lit .room::before{display:none}
     <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="again">Walk through again</button></div>
     <details class="src">
       <summary>Credits and sources</summary>
-      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects “Lock and Key” (freesound_community) and “Door Creaking” (Dragon Studio), via Pixabay; all other sound is generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
+      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
       <p>Fuseli, Henry. <i>The Nightmare</i>. 1781. Oil on canvas, 101.7 × 127.1 cm. Detroit Institute of Arts.</p>
       <p>Munch, Edvard. <i>The Child and Death</i>. 1899. Oil on canvas, 100 × 90 cm. Kunsthalle Bremen.</p>
       <p>Kahlo, Frida. <i>The Broken Column</i>. 1944. Oil on canvas mounted on Masonite, 39.8 × 30.5 cm. Museo Dolores Olmedo, Mexico City.</p>
@@ -601,6 +601,7 @@ body.lit .room::before{display:none}
       <p>Getty Research Institute. "Intimate Addresses: Frida Kahlo." <i>Recording Artists</i>, season 2. <a href="https://www.getty.edu/recordingartists/season-2/kahlo">getty.edu</a>.</p>
       <p>Gurney, Tom. "The Broken Column." TheHistoryOfArt.org. <a href="https://www.thehistoryofart.org/frida-kahlo/broken-column/">thehistoryofart.org</a>.</p>
       <p>Kunsthalle Bremen. "The Child and Death." Google Arts &amp; Culture. <a href="https://artsandculture.google.com/asset/the-child-and-death-edvard-munch/SgEW7Q0oQInoXA">artsandculture.google.com</a>.</p>
+      <p>Obelisk Art History. "<i>The Broken Column</i> by Frida Kahlo." <a href="https://www.arthistoryproject.com/artists/frida-kahlo/the-broken-column/">arthistoryproject.com</a>.</p>
       <p>Paulson, Noelle. "Henry Fuseli, <i>The Nightmare</i>." Smarthistory. <a href="https://smarthistory.org/henry-fuseli-the-nightmare/">smarthistory.org</a>.</p>
       <p>teamLab. "teamLab Planets TOKYO DMM." <a href="https://www.teamlab.art/e/planets/">teamlab.art</a>.</p>
     </details>
@@ -670,15 +671,17 @@ let gentle=false, current='foyer', lit=false;
 
 /* ================= AUDIO ================= */
 const A={ctx:null,master:null,noise:null,scene:null,muted:false,scream:null,clips:{}};
-function clip(n,vol){ if(!A.ctx||!A.clips[n]) return false; const s=A.ctx.createBufferSource(); s.buffer=A.clips[n]; const g=A.ctx.createGain(); g.gain.value=vol||1; s.connect(g); g.connect(A.master); s.start(); return true }
+function clip(n,vol,o){ if(!A.ctx||!A.clips[n]) return false; o=o||{}; const s=A.ctx.createBufferSource(); s.buffer=A.clips[n]; s.playbackRate.value=o.rate||1; s.loop=!!o.loop; const g=A.ctx.createGain(); g.gain.value=vol||1; s.connect(g);
+  let d=o.dest||A.master; if(o.pan&&A.ctx.createStereoPanner){ const pn=A.ctx.createStereoPanner(); pn.pan.value=o.pan; pn.connect(d); d=pn } g.connect(d); s.start(0,o.off||0); return s }
+const pick=a=>a[Math.floor(Math.random()*a.length)];
 function initAudio(){
   if(A.ctx) return; const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
   try{ A.ctx=new C(); A.master=A.ctx.createGain(); A.master.gain.value=gentle?.45:.9;
     const comp=A.ctx.createDynamicsCompressor(); A.master.connect(comp); comp.connect(A.ctx.destination);
     const len=A.ctx.sampleRate*2, b=A.ctx.createBuffer(1,len,A.ctx.sampleRate), d=b.getChannelData(0);
     for(let i=0;i<len;i++) d[i]=Math.random()*2-1; A.noise=b;
-    /* optional recorded scream: put a file named scream.mp3 beside this page */
-    ['sfx-key','sfx-door','sfx-tray'].forEach(n=>fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.clips[n]=buf}).catch(()=>{}));
+    /* recorded sounds (credited in the Exit Hall); each falls back to a synthesized one if it fails to load */
+    ['sfx-key','sfx-door','sfx-tray','sfx-whispers','sfx-demon','sfx-horse','sfx-sigh','sfx-moan','sfx-nail','sfx-crack1','sfx-crack2','sfx-tear','sfx-snip1','sfx-snip2','sfx-snip3','sfx-thread','sfx-beep','sfx-flatline'].forEach(n=>fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.clips[n]=buf}).catch(()=>{}));
     fetch('scream.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>A.ctx.decodeAudioData(b)).then(buf=>{A.scream=buf}).catch(()=>{});
   }catch(e){A.ctx=null}
 }
@@ -708,23 +711,24 @@ const SFX={
         r2:()=>[1046.5,1318.5,1568].forEach((f,i)=>blip('sine',f,.07,.005,1.2,null,now()+i*.12)),
         r3:()=>blip('square',1200,.04,.005,.15)},
   no:()=>{blip('square',140,.08,.005,.18);blip('square',110,.08,.005,.25,null,now()+.12)},
-  pull:()=>{blip('sawtooth',900,.08,.01,.35,null,0,240);puff('highpass',3000,.15,.005,.12)},
+  pull:()=>{ if(clip('sfx-nail',.75,{rate:.94+Math.random()*.12})) return; blip('sawtooth',900,.08,.01,.35,null,0,240);puff('highpass',3000,.15,.005,.12)},
   clink:()=>blip('triangle',2400,.07,.002,.25),
   thunk:()=>{blip('sine',90,.4,.005,.25);puff('lowpass',800,.25,.003,.1)},
   rip:()=>{if(!A.ctx)return;const t=now(),g=gain(0,out()),bf=filt('bandpass',600,2,g),s=A.ctx.createBufferSource();s.buffer=A.noise;s.connect(bf);bf.frequency.setValueAtTime(400,t);bf.frequency.exponentialRampToValueAtTime(3000,t+.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.05);g.gain.linearRampToValueAtTime(0,t+.7);s.start(t);s.stop(t+.8)},
-  snip:()=>{[0,.18,.36].forEach(d=>{blip('square',2600,.05,.002,.06,null,now()+d);puff('highpass',4000,.12,.002,.05,null,now()+d)})},
+  snip:()=>{ if(clip(pick(['sfx-snip1','sfx-snip2','sfx-snip3']),.85,{rate:.93+Math.random()*.14})) return; [0,.18,.36].forEach(d=>{blip('square',2600,.05,.002,.06,null,now()+d);puff('highpass',4000,.12,.002,.05,null,now()+d)})},
   creak:()=>{if(!A.ctx)return; if(clip('sfx-door',1)) return;const t=now(),g=gain(0,A.master),o=A.ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.linearRampToValueAtTime(140,t+.5);o.frequency.linearRampToValueAtTime(90,t+1.1);const lfo=A.ctx.createOscillator();lfo.frequency.value=23;lfo.connect(gain(30,o.frequency));o.connect(filt('bandpass',900,3,g));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.1);g.gain.linearRampToValueAtTime(0,t+1.2);o.start(t);lfo.start(t);o.stop(t+1.3);lfo.stop(t+1.3)},
   scan:()=>blip('sine',1800,.02,.002,.05),
   key:()=>{ if(!A.ctx) return; puff('highpass',6000,.05,.3,1.2,A.master); setTimeout(()=>{ if(!clip('sfx-key',1)) [784,988,1175,1568].forEach((f,i)=>blip('triangle',f,.07,.005,2.2,A.master,now()+i*.09)) },450) },
-  flatline:()=>blip('sine',880,.05,.01,1.6),
+  flatline:()=>{ if(!clip('sfx-flatline',.09)) blip('sine',880,.05,.01,1.6) },
+  say:k=>{ const m={demon:['sfx-demon',.75],horse:['sfx-horse',.5],girl:['sfx-sigh',1.4]}[k]; if(m) clip(m[0],m[1]) },
   lose:()=>{ if(!A.ctx) return; blip('sine',220,.3,.005,.6,A.master,0,55); puff('lowpass',400,.35,.005,.3,A.master) },
   death:()=>{ if(!A.ctx) return; const t=now(),g=gain(0,A.master),o=A.ctx.createOscillator(); o.type='sawtooth'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(28,t+2.8); o.connect(filt('lowpass',500,1,g)); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.1); g.gain.linearRampToValueAtTime(0,t+3); o.start(t); o.stop(t+3.1) },
-  crack:()=>{ puff('highpass',1500,.4,.005,.25,A.master); blip('sine',60,.3,.01,.4,A.master) },
+  crack:()=>{ if(clip(pick(['sfx-crack1','sfx-crack2']),.5,{rate:.8+Math.random()*.35,pan:Math.random()*1.4-.7})) return; puff('highpass',1500,.4,.005,.25,A.master); blip('sine',60,.3,.01,.4,A.master) },
   cry:(dur,f0,peak)=>{ if(!A.ctx||lit) return;
     if(gentle){ puff('bandpass',1800,.18,.02,.35); return }
     const t=now();
     if(A.scream){ const s=A.ctx.createBufferSource(); s.buffer=A.scream; s.playbackRate.value=.94+Math.random()*.12; const g=gain(0,A.master);
-      s.connect(g); const len=Math.min(dur*1.4,A.scream.duration); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak*2,t+.02); g.gain.setValueAtTime(peak*2,t+len*.7); g.gain.linearRampToValueAtTime(0,t+len); s.start(t); s.stop(t+len+.05); return }
+      s.connect(g); const len=Math.min(dur*1.4,A.scream.duration), off=Math.min(pick([0,.5,1,2.1,2.6]),A.scream.duration-len); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(peak*2,t+.02); g.gain.setValueAtTime(peak*2,t+len*.7); g.gain.linearRampToValueAtTime(0,t+len); s.start(t,off); s.stop(t+len+.05); return }
     const env=gain(0,A.master), shaper=A.ctx.createWaveShaper(), c=new Float32Array(1024); for(let i=0;i<1024;i++){c[i]=Math.tanh((i/512-1)*2.2)} shaper.curve=c; shaper.connect(env);
     const mix=gain(2.2,shaper), src=A.ctx.createOscillator(); src.type='sawtooth';
     src.frequency.setValueAtTime(f0*.78,t); src.frequency.linearRampToValueAtTime(f0,t+.09); src.frequency.linearRampToValueAtTime(f0*1.06,t+dur*.4); src.frequency.exponentialRampToValueAtTime(f0*.62,t+dur);
@@ -739,14 +743,16 @@ const SOUND={
   r1(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',200,1,gain(.5,s.g));
     [55,55.4,65.4,41.2].forEach((f,i)=>s.nodes.push(osc('sawtooth',f,gain(.16,lp),i*4))); s.nodes.push(osc('sine',.07,gain(110,lp.frequency)));
     every(s,6200,()=>{const t=now()+.1;puff('bandpass',520,.22,1.6,.7,s.g,t);puff('bandpass',300,.18,.5,2.2,s.g,t+2.6)});
-    every(s,1500,()=>{const t=now()+.05;blip('sine',52,.55,.01,.3,s.g,t);blip('sine',48,.4,.01,.35,s.g,t+.3)}) },
+    every(s,1500,()=>{const t=now()+.05;blip('sine',52,.55,.01,.3,s.g,t);blip('sine',48,.4,.01,.35,s.g,t+.3)});
+    s.timers.push(setInterval(()=>{ if(A.scene===s&&!lit&&Math.random()<.75) clip('sfx-moan',.28,{dest:s.g,rate:.88+Math.random()*.14,pan:Math.random()*1.6-.8}) },14000)) },
   r2(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',900,.8,s.g), pad=gain(.04,lp);
     [220,261.6,329.6,110].forEach(f=>s.nodes.push(osc('triangle',f,pad,Math.random()*6)));
     const clash=gain(0,lp); [233.1,246.9,311.1].forEach(f=>s.nodes.push(osc('sawtooth',f,clash)));
     const ng=gain(0,s.g); s.nodes.push(noise(filt('highpass',500,.7,ng)));
     /* the voices: whispers and murmurs from formant-filtered sources with syllable-rate envelopes, spread left to right */
     const voices=gain(0,s.g), VOW=[[730,1090],[270,2290],[530,1840],[570,840],[440,1020],[300,870],[660,1720]], vs=[];
-    for(let i=0;i<7;i++){
+    if(A.clips['sfx-whispers']){ const w=clip('sfx-whispers',1.35,{dest:voices,loop:true,off:Math.random()*14}); s.nodes.push(w) }
+    else for(let i=0;i<7;i++){
       const whisper=i%2===0, g=A.ctx.createGain(); g.gain.value=0;
       if(A.ctx.createStereoPanner){ const pn=A.ctx.createStereoPanner(); pn.pan.value=Math.random()*1.8-.9; g.connect(pn); pn.connect(voices) } else g.connect(voices);
       const v=VOW[i%VOW.length], f1=filt('bandpass',v[0],whisper?4:7,g), f2=filt('bandpass',v[1],whisper?5:9,g);
@@ -767,7 +773,7 @@ const SOUND={
   r3(){ const s=newScene(); if(!s) return; const cl=gain(.06,s.g); s.nodes.push(osc('sine',5.5,gain(.035,cl.gain)));
     [196,207.7,293.7,98].forEach(f=>s.nodes.push(osc('sine',f,cl))); s.api.cl=cl;
     every(s,1000,()=>{ if(Math.random()<.35) blip('sine',1500+Math.random()*1800,.04,.005,1.1,s.g) });
-    const beat=()=>{ if(A.scene!==s) return; blip('sine',988,.06,.005,.12,s.g); setTimeout(beat,60000/(70+R3.pain*.5)) }; beat() },
+    const beat=()=>{ if(A.scene!==s) return; if(!R3.ended&&!clip('sfx-beep',.07,{dest:s.g})) blip('sine',988,.06,.005,.12,s.g); setTimeout(beat,60000/(70+R3.pain*.5)) }; beat() },
   exit(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',1200,.6,s.g), pad=gain(.035,lp);
     [130.8,261.6,329.6,392,493.9].forEach(f=>s.nodes.push(osc('triangle',f,pad,Math.random()*8-4)));
     const pent=[523.3,587.3,659.3,784,880]; every(s,3200,()=>blip('sine',pent[Math.floor(Math.random()*5)],.05,.02,2.8,s.g)) },
@@ -1010,7 +1016,7 @@ const R1={found:new Set(),turned:false,backSeen:false,offered:false};
     else wrong('r1','Nothing there.','Look closely before you click.') });
 })();
 $$('#c1 .hot').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.k; if(R1.found.has(k)||R1.turned) return; R1.found.add(k); $$(`#c1 .hot[data-k="${k}"],#c1 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r1',k); toast('r1',...F1[k]); SFX.find.r1();
+  const k=b.dataset.k; if(R1.found.has(k)||R1.turned) return; R1.found.add(k); $$(`#c1 .hot[data-k="${k}"],#c1 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r1',k); toast('r1',...F1[k]); SFX.find.r1(); SFX.say(k);
   if(R1.found.size===3&&!R1.backSeen) later('r1',1900,()=>toast('r1','You hear something behind the canvas.','Pick up the Hand. Press and hold the painting to turn it.',6000));
   check1();
 });
@@ -1085,7 +1091,7 @@ document.addEventListener('keyup',e=>{ if(current==='r2'&&e.code==='Space') hold
 function belt2(on){ $$('.belt[data-room="r2"] .tool').forEach(b=>b.disabled=!on) }
 const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['The Dead','Her mother on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow behind her','A black shadow falls behind her legs and stretches back toward the bed, tying the living child to the dead.']};
 $$('#c2 .hot').forEach(b=>b.onclick=()=>{
-  const k=b.dataset.k; if(R2.found.has(k)) return; R2.found.add(k); $$(`#c2 .hot[data-k="${k}"],#c2 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r2',k); toast('r2',...F2[k]); SFX.find.r2();
+  const k=b.dataset.k; if(R2.found.has(k)) return; R2.found.add(k); $$(`#c2 .hot[data-k="${k}"],#c2 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r2',k); toast('r2',...F2[k]); SFX.find.r2(); SFX.say(k);
   if(R2.found.size===3&&!R2.scanned) later('r2',1900,()=>toast('r2','The paint feels thick here.','As if something were underneath it. Which tool sees through paint?',6000));
   check2();
 });
@@ -1189,8 +1195,8 @@ function drawStitch(live){
 function onToolChange(r,t){ if(r!=='r3') return; $$('#c3 .strapguide').forEach(x=>x.remove()); if(t==='shears'&&!R3.tried.brace){ CUTS.forEach(([l,t2,w,h])=>{ const z=document.createElement('div'); z.className='strapguide'; z.style.cssText=`left:${l}%;top:${t2+h/2}%;width:${w}%`; z.innerHTML=ICON.shears; $('#c3').appendChild(z) }); toast('r3','Cut the brace.','Press on a dashed line, then drag along it like real scissors.',3600) } const on=t==='needle'&&!ST.busy; $('#stitch').hidden=!on; if(on){ drawStitch(); if(!R3.tried.column) toast('r3','Stitch her up.',ST.i<0?'Press the glowing point at the top, then drag along the dashed line.':'Continue from your last stitch.',3600) } }
 function stitchFail(){ ST.active=false; drawStitch(); hurt(false); wrong('r3','Off the line.','Follow the dashed line to the next glowing point.') }
 function stitchDone(){
-  ST.busy=true; ST.active=false; drawStitch(); SFX.find.r3(); painDip(25); toast('r3','Stitched…','',1800);
-  later('r3',1900,()=>{ $('#stitch').classList.add('tear'); SFX.rip(); later('r3',350,()=>SFX.rip()); hurt(true);
+  ST.busy=true; ST.active=false; drawStitch(); if(!clip('sfx-thread',.8)) SFX.find.r3(); painDip(25); toast('r3','Stitched…','',1800);
+  later('r3',1900,()=>{ $('#stitch').classList.add('tear'); if(!clip('sfx-tear',.85)){ SFX.rip(); later('r3',350,()=>SFX.rip()) } hurt(true);
     fail('r3','The stitches tear.','The column keeps cracking underneath. It won’t hold.');
     later('r3',1400,()=>{ $('#stitch').classList.remove('tear'); ST.i=-1; ST.busy=false; $('#stitch').hidden=TOOL.r3!=='needle'; if(!$('#stitch').hidden) drawStitch();
       if(!R3.tried.column){ R3.tried.column=true; tick('r3','column','fail'); retireTool('needle'); check3() } }) });
@@ -1286,7 +1292,7 @@ $('#cmpHint').onclick=()=>{ const o=Object.keys(CMPQ).find(k=>!CMP[k]); if(!o) r
 
 let ecgRaf=0; function ecg(){ const cv=$('#ecg'), x=cv.getContext('2d'), W=cv.width, H=cv.height; let t=0; const pts=new Array(W).fill(H/2);
   const loop=()=>{ if(current!=='r3'){ecgRaf=0;return} const period=3600/(70+R3.pain*.5); t++; const ph=(t%Math.round(period))/period;
-    let y=H/2+Math.sin(t*.3)*1.5; if(ph<.04) y-=H*.38*(R3.pain/100+.25); else if(ph<.07) y+=H*.22; pts.push(y); pts.shift();
+    let y=H/2+Math.sin(t*.3)*1.5; if(R3.ended) y=H/2; else if(ph<.04) y-=H*.38*(R3.pain/100+.25); else if(ph<.07) y+=H*.22; pts.push(y); pts.shift();
     x.fillStyle='#050908'; x.fillRect(0,0,W,H); x.strokeStyle='#7dff9a'; x.lineWidth=3; x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(i,p):x.moveTo(0,p)); x.stroke(); ecgRaf=requestAnimationFrame(loop) };
   if(!ecgRaf) loop() }
 function drawCracks(){
