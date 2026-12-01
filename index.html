@@ -183,6 +183,8 @@ body.inside .hud{display:flex}
 .tool.locked{opacity:.32;position:relative}.tool.locked::after{content:"\1F512";position:absolute;top:2px;right:3px;font-size:11px}
 #r1.room.t-none .mask{opacity:1;background:#060302f4}
 #r1.solved .mask{opacity:0!important;transition:opacity 2.5s ease}#r1.solved .ring.found:not(.hint),#r1.solved .hot.found:not(.hint),#r2.solved .ring.found:not(.hint),#r2.solved .hot.found:not(.hint){border-color:transparent;box-shadow:none}#r2 .rings{transition:opacity 2.5s ease}#r2.solved .rings{opacity:0}
+#r3{transition:filter 2.5s ease}#r3.room.solved{filter:none}#nailLayer,#stitch,#c3 .cut,#r3 .cracks,#r3 .floaters{transition:opacity 2.5s ease}
+#r3.solved #nailLayer,#r3.solved #stitch,#r3.solved #c3 .cut,#r3.solved #c3 .strapguide,#r3.solved #c3 .zonehint,#r3.solved .cracks,#r3.solved .floaters{opacity:0;pointer-events:none}#r3.solved #nailLayer *{pointer-events:none}
 .items li.fail{color:#ff8d7e;text-decoration:line-through}
 .items li.fail::after{content:" ✗";display:inline-block;margin-left:3px}
 .right{display:flex;gap:8px;align-items:center}
@@ -928,7 +930,7 @@ function awardKey(r,done){
 }
 const OPENING={r1:false,r2:false,r3:false};
 function unlock(r){ if(UNLOCK[r]||OPENING[r]) return; OPENING[r]=true;
-  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; if(r==='r1') solve1(); if(r==='r2') $('#r2').classList.add('solved'); const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
+  awardKey(r,()=>{ OPENING[r]=false; if(!KEYS[r]) return; UNLOCK[r]=true; if(r==='r1') solve1(); if(r==='r2') $('#r2').classList.add('solved'); if(r==='r3') $('#r3').classList.add('solved'); const d=$('#door'+r.slice(1)); d.disabled=false; d.classList.add('pulse'); toastAfter(r,'The key fits. A door creaks open.','Click Door → or press the → key.',5000) }) }
 
 const ORDER=['foyer','r1','r2','r3','exit'];
 const SIGN={r1:['Room I · The Sleeper','Henry Fuseli, 1781','Henry Fuseli, a Swiss painter working in London, paints a nightmare. Shown at the Royal Academy in 1782, it shocked and frightened its visitors.'],
@@ -1461,7 +1463,7 @@ ROOM.r3={
     else if(k==='column') setTool('r3','needle');
     else if(k==='brace'){ setTool('r3','shears'); const c=$('#c3'); STRAPS.forEach(([l,t,w,h])=>{ const z=document.createElement('div'); z.className='zonehint'; z.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%`; c.appendChild(z); setTimeout(()=>z.remove(),3600) }); toast('r3','The straps.','Click any white strap with the shears.',3500) } }
 };
-RESET.r3=()=>{ EP.r3++; Object.assign(R3,{pulled:0,returned:false,tried:{nails:false,column:false,brace:false},ended:false,scanned:false,cmp:false}); R3.scan.cells.clear(); setPain(92);
+RESET.r3=()=>{ EP.r3++; $('#r3').classList.remove('solved'); Object.assign(R3,{pulled:0,returned:false,tried:{nails:false,column:false,brace:false},ended:false,scanned:false,cmp:false}); R3.scan.cells.clear(); setPain(92);
   $('#nailLayer').innerHTML=''; nailEls.length=0; buildNails(); ST.i=-1; ST.active=false; ST.busy=false; $('#stitch').classList.remove('tear'); $('#stitch').hidden=true; HS.r3=null;
   $$('#r3 .end,#c3 .cut,#c3 .snip,#c3 .holdring,#c3 .zonehint').forEach(x=>x.remove()); $('#r3').classList.remove('warm');
   $('#nailCount').textContent='0/8'; $('#pile').textContent=''; $('#dishNails').innerHTML=''; $$('.flynail').forEach(x=>x.remove()); $('#sb3').classList.remove('on'); $('#sb3').firstChild.style.width='0'; $('#lens3').classList.remove('on');
