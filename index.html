@@ -135,7 +135,7 @@ body.inside .hud{display:flex}
 .canvas{position:relative;aspect-ratio:var(--ar);height:min(calc(100dvh - 230px),calc((100vw - 360px) / var(--ar)));max-width:100%;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:6px}
 .canvas>img,.face img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;-webkit-user-drag:none;pointer-events:none}
 .hot{position:absolute;background:none;border:2px solid transparent;border-radius:50%;padding:0;min-width:44px;min-height:44px;transition:border-color .5s,box-shadow .5s;z-index:4}
-.room:not(.t-look) .hot{pointer-events:none}
+.room:not(.t-look) .hot,#r2:not(.quiet) .hot{pointer-events:none}
 .hot.found{border-color:#f3e7cfaa;box-shadow:0 0 26px #f3e7cf55}
 .hot.hint:not(.found){border:2px dashed #fff;animation:pulse 1.4s ease-in-out infinite}
 .t-hand .canvas{cursor:grab}.t-scan .canvas{cursor:none}.t-pliers .canvas,.t-needle .canvas,.t-shears .canvas{cursor:crosshair}
@@ -888,7 +888,7 @@ document.addEventListener('keydown',e=>{
   const i=ORDER.indexOf(current); if(i<1) return;
   if(R&&i<ORDER.length-1){ e.preventDefault(); roomNext() }
   if(L){ e.preventDefault(); roomBack() }
-  if(/^[1-5]$/.test(e.key)&&BELT[current]){ const t=BELT[current][+e.key-1]; if(t) setTool(current,t[0]) }
+  if(/^[1-5]$/.test(e.key)&&BELT[current]){ const t=BELT[current][+e.key-1], btn=t&&$(`.belt[data-room="${current}"] [data-tool="${t[0]}"]`); if(t&&btn&&!btn.disabled) setTool(current,t[0]) }
 });
 
 /* hints */
@@ -973,7 +973,7 @@ function die(r){
   b.onclick=()=>{ d.remove(); RESET[r](); LIVES[r]=3; COOL[r]=0; renderLives(r); if(!lit&&SOUND[r]) SOUND[r](); ROOM[r].enter() };
 }
 function resetItems(r){ $$(`#items${r.slice(1)} li`).forEach(li=>li.classList.remove('got','fail')); markNext(r) }
-['r1','r2','r3'].forEach(markNext);
+['r1','r2','r3'].forEach(markNext); belt2(false);
 const HS={r1:null,r2:null,r3:null};
 function hintStage(r,k){ const second=HS[r]===k; HS[r]=k; return second }
 function lockDoor(r){ UNLOCK[r]=false; OPENING[r]=false; KEYS[r]=false; const ks=$(`.kslot[data-k="${r}"]`); if(ks) ks.classList.remove('got'); keyLabel(); const d=$('#door'+r.slice(1)); d.disabled=true; d.classList.remove('pulse') }
@@ -1052,7 +1052,7 @@ ROOM.r2={
 function quiet(){
   if(R2.silent) return; R2.silent=true; cancelAnimationFrame(R2.raf);
   if(A.scene&&A.scene.api.silence) A.scene.api.silence();
-  r2.classList.remove('loud'); r2.classList.add('quiet'); $('#screamBox').hidden=true;
+  r2.classList.remove('loud'); r2.classList.add('quiet'); $('#screamBox').hidden=true; belt2(true);
   $('#c2').style.setProperty('--sx','0px'); $('#c2').style.setProperty('--sy','0px'); tick('r2','silence');
   toast('r2','Silence.','Now look closely: at her, past her, between them, beneath.',6000); check2();
 }
@@ -1072,6 +1072,7 @@ ears.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!e.repea
 ears.addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' ') holdEnd() });
 document.addEventListener('keydown',e=>{ if(current==='r2'&&e.code==='Space'&&!R2.silent&&!$('.modal.on')){e.preventDefault(); if(!e.repeat) holdStart()} });
 document.addEventListener('keyup',e=>{ if(current==='r2'&&e.code==='Space') holdEnd() });
+function belt2(on){ $$('.belt[data-room="r2"] .tool').forEach(b=>b.disabled=!on) }
 const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['The Dead','Her mother on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow behind her','A black shadow falls behind her legs and stretches back toward the bed, tying the living child to the dead.']};
 $$('#c2 .hot').forEach(b=>b.onclick=()=>{
   const k=b.dataset.k; if(R2.found.has(k)) return; R2.found.add(k); $$(`#c2 .hot[data-k="${k}"],#c2 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r2',k); toast('r2',...F2[k]); SFX.find.r2();
@@ -1079,16 +1080,18 @@ $$('#c2 .hot').forEach(b=>b.onclick=()=>{
   check2();
 });
 (()=>{ const c=$('#c2'), lens=$('#lens2'), bar=$('#sb2');
-  c.addEventListener('pointermove',e=>{ if(TOOL.r2!=='scan'||R2.scanned) return;
+  c.addEventListener('pointermove',e=>{ if(!R2.silent||TOOL.r2!=='scan'||R2.scanned) return;
     const [fx,fy]=lensMove('r2',c,lens,e,R2.hidden||'munch.jpg',R2.hidden?'hidden-img':'xr',R2.hidden?1000/913:0);
     bar.classList.add('on'); const cov=coverage(R2.scan,fx,fy); bar.firstChild.style.width=Math.min(100,cov/.55*100)+'%';
     if(cov>=.55) scanDone2() });
   c.addEventListener('pointerleave',()=>lens.classList.remove('on'));
-  c.addEventListener('pointerdown',e=>{ if(e.target.classList.contains('hot')||$('#r2 .death')) return; const t=TOOL.r2;
+  c.addEventListener('pointerdown',e=>{ if($('#r2 .death')) return;
+    if(!R2.silent){ R2.down=null; toast('r2','The voices are too loud.','Silence them first: hold the button for 5 seconds.',3000,true); $('#ears').classList.add('pulse'); later('r2',2500,()=>$('#ears').classList.remove('pulse')); return }
+    if(e.target.classList.contains('hot')) return; const t=TOOL.r2;
     if(t==='hand') holdOn(c,e,1100,()=>fail('r2','Nothing on the back.','Not this tool. This secret is under the paint.'));
     else if(t==='pliers') fail('r2','Nothing to pull.','Not this tool.');
     else if(t==='look') R2.down={x:e.clientX,y:e.clientY} });
-  c.addEventListener('pointerup',e=>{ const d=R2.down; R2.down=null; if(!d||TOOL.r2!=='look'||e.target.classList.contains('hot')||$('#r2 .death')) return;
+  c.addEventListener('pointerup',e=>{ const d=R2.down; R2.down=null; if(!d||!R2.silent||TOOL.r2!=='look'||e.target.classList.contains('hot')||$('#r2 .death')) return;
     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10) return; wrong('r2','Nothing there.','Look closely before you click.') });
 })();
 function scanDone2(){
@@ -1105,7 +1108,7 @@ RESET.r2=()=>{ EP.r2++; if(holdT0){holdT0=0;cancelAnimationFrame(holdRaf)} cance
   r2.classList.remove('quiet','loud'); $('#screamBox').hidden=false; $('#earsFill').style.width='0'; $('#earsTxt').textContent='Hold to silence the voices for her';
   $$('#c2 .hot,#c2 .ring').forEach(h=>h.classList.remove('found','hint')); HS.r2=null; $('#rev2').classList.remove('on');
   $('#sb2').classList.remove('on'); $('#sb2').firstChild.style.width='0'; $('#lens2').classList.remove('on'); $$('#r2 .holdring').forEach(x=>x.remove());
-  resetItems('r2'); DONE.r2=false; $('#decode2').hidden=true; $('#decode2').classList.remove('pulse'); lockDoor('r2'); setTool('r2','look') };
+  belt2(false); resetItems('r2'); DONE.r2=false; $('#decode2').hidden=true; $('#decode2').classList.remove('pulse'); lockDoor('r2'); setTool('r2','look') };
 
 /* ================= ROOM III · 1944 ================= */
 /* tasks, any order: pull the nails (they return) · stitch the column (tears) · cut the brace (mends) · scan beneath · compare with Saint Sebastian */
