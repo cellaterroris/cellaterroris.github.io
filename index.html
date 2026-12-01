@@ -233,6 +233,7 @@ body.inside .hud{display:flex}
 .cmpobj li{position:relative;padding:4px 0 4px 26px;font-size:17px}
 .cmpobj li::before{content:"";position:absolute;left:0;top:7px;width:15px;height:15px;border:1.5px solid #6b5437;border-radius:3px}
 .cmpobj li small{display:block;font-size:13px;color:#8a6f4c}
+.cmpobj li.hidden-q{color:#a89070;letter-spacing:.2em}
 .cmpobj li.done{text-decoration:line-through;color:#8a6f4c}
 .cmpobj li.done::before{background:#8f2219;border-color:#8f2219}
 @media(max-width:560px){.cmpobj{grid-template-columns:1fr}}
@@ -329,7 +330,12 @@ body.inside .hud{display:flex}
 #r3.warm{filter:sepia(.25)}
 .nl{position:absolute;width:0;height:0;z-index:6}
 .nl .shaft{position:absolute;left:0;top:-2.5px;height:5px;width:0;transform-origin:0 50%;background:linear-gradient(#5f676e,#eef1f4 45%,#7d858c);border-radius:2px;box-shadow:0 3px 4px #000a}
-.nl .head{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fbfcfd 0,#c9ced3 30%,#8c949b 62%,#5b6269 78%,#3c4247 100%);box-shadow:inset 0 0 0 2px #0003,inset 0 -2px 3px #0004,0 3px 6px #000c;cursor:grab;touch-action:none}
+.nl .head{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;background:none;cursor:grab;touch-action:none;z-index:2}
+.t-pliers .nl:not(.out):not(.dead) .head:hover{box-shadow:0 0 0 2px #ffffffaa}
+.nl .nailimg{position:absolute;left:-7px;bottom:0;width:14px;overflow:hidden;transform-origin:50% 100%;filter:drop-shadow(2px 3px 2px #000b);pointer-events:none}
+.nl .nsvg{position:absolute;left:0;top:0;width:14px}
+.nl .nsvg svg{display:block;width:100%;height:100%}
+.nl.snap .nailimg,.nl.snap .head,.nl.snap .guide{transition:height .25s,transform .25s}
 .nl .head::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 .nl .hole{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#2a0f0c;box-shadow:0 0 4px #000}
 .room:not(.t-pliers) .nl .head{pointer-events:none}
@@ -373,7 +379,7 @@ body.inside .hud{display:flex}
 .end h2{font:400 clamp(36px,6vw,64px) "Special Elite",monospace;color:#fff}
 .end p{max-width:32ch;margin:12px auto 18px;font-size:20px;color:#e8ded0}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
-@media(max-width:900px){.play{grid-template-columns:1fr!important}.side{width:min(100%,520px)!important}.cart{width:min(100%,420px)}.canvas{height:min(54dvh,calc((100vw - 60px) / var(--ar)))}.room{padding-top:112px}.nl .head{width:24px;height:24px;left:-12px;top:-12px}}
+@media(max-width:900px){.play{grid-template-columns:1fr!important}.side{width:min(100%,520px)!important}.cart{width:min(100%,420px)}.canvas{height:min(54dvh,calc((100vw - 60px) / var(--ar)))}.room{padding-top:112px}}
 
 /* EXIT */
 #exit{min-height:100dvh;background:linear-gradient(180deg,#1a1512 0,#3a2c22 55%,#6b5440 100%)}
@@ -502,7 +508,7 @@ body.lit .room::before{display:none}
         <button class="hot hitonly" data-k="girl" style="left:12%;top:8%;width:48%;height:30%" aria-label="The girl"></button>
         <button class="hot hitonly" data-k="girl" style="left:15%;top:38%;width:42%;height:36%" aria-label="The girl"></button>
         <button class="hot hitonly" data-k="girl" style="left:25%;top:74%;width:20%;height:13%" aria-label="The girl"></button>
-        <button class="hot" data-k="mother" style="left:72%;top:8%;width:28%;height:22%;border-radius:20%" aria-label="Behind her"></button>
+        <button class="hot" data-k="mother" style="left:72%;top:8%;width:28%;height:22%;border-radius:20%" aria-label="The dead"></button>
         <div class="ring" data-ring="shadow" style="left:48%;top:63%;width:9%;height:28%;transform:rotate(23deg)"></div>
         <button class="hot hitonly" data-k="shadow" style="left:55%;top:62%;width:6%;height:10%" aria-label="The shadow behind her legs"></button>
         <button class="hot hitonly" data-k="shadow" style="left:49%;top:71%;width:9%;height:6%" aria-label="The shadow behind her legs"></button>
@@ -522,7 +528,7 @@ body.lit .room::before{display:none}
   <div class="bar">
     <div class="lh"><button class="hintbtn" data-room="r2" aria-label="Hint"><span>Hint</span></button><div class="lives" id="lives2" aria-label="Lives left: 3"></div></div>
     <div class="belt" data-room="r2" role="toolbar" aria-label="Tools"></div>
-    <ul class="items" id="items2"><li data-i="silence">Silence</li><li data-i="girl">Girl</li><li data-i="mother">Behind her</li><li data-i="shadow">The shadow</li><li data-i="beneath">Beneath</li><li data-i="decode">Decode</li></ul>
+    <ul class="items" id="items2"><li data-i="silence">Silence</li><li data-i="girl">Girl</li><li data-i="mother">The Dead</li><li data-i="shadow">The shadow</li><li data-i="beneath">Beneath</li><li data-i="decode">Decode</li></ul>
     <div class="right"><button class="btn back-btn" aria-label="Go back a room">←</button><button class="btn" data-j="r2">Journal</button><button class="btn" id="decode2" data-decode="r2" hidden>Decode it</button><button class="btn solid door-btn" data-to="r3" id="door2" disabled>Door →</button></div>
   </div>
 </section>
@@ -543,7 +549,7 @@ body.lit .room::before{display:none}
       </div>
     </div>
     <div class="cart side">
-      <div class="obj"><h3>Objectives</h3><p class="goal">Goal: try to heal her.</p><ol id="items3"><li data-i="nails">Pull out the nails (<span id="nailCount">0/8</span>)</li><li data-i="column">Stitch her broken column</li><li data-i="brace">Cut away the steel brace</li><li data-i="beneath">Scan beneath her skin</li><li data-i="compare">Compare her with Saint Sebastian</li></ol></div>
+      <div class="obj"><h3>Objectives</h3><p class="goal">Goal: try to heal her.</p><ol id="items3"><li data-i="nails">Pull out the nails (<span id="nailCount">0/8</span>)</li><li data-i="column">Stitch her broken column</li><li data-i="brace">Cut away the steel brace</li></ol></div>
       <div class="monitor" aria-label="Pain monitor"><canvas id="ecg" width="400" height="160"></canvas><div class="rd"><span>PAIN</span><b id="painV">92%</b></div></div>
       <div class="mtray" aria-label="Instrument tray"><div class="dish" id="dish"><i class="rib"></i><i class="rib"></i><i class="rib"></i><i class="rib"></i><div id="dishNails"></div></div><span class="tlabel">Instrument tray</span></div>
       <div class="pile" id="pile"></div>
@@ -552,7 +558,7 @@ body.lit .room::before{display:none}
   <div class="bar">
     <div class="lh"><button class="hintbtn" data-room="r3" aria-label="Hint"><span>Hint</span></button><div class="lives" id="lives3" aria-label="Lives left: 3"></div></div>
     <div class="belt" data-room="r3" role="toolbar" aria-label="Tools"></div>
-    <div class="right"><button class="btn back-btn" aria-label="Go back a room">←</button><button class="btn" data-j="r3">Journal</button><button class="btn" id="cmp3">Compare</button><button class="btn solid door-btn" data-to="exit" id="door3" disabled>Door →</button></div>
+    <div class="right"><button class="btn back-btn" aria-label="Go back a room">←</button><button class="btn" data-j="r3">Journal</button><button class="btn" id="cmp3" hidden>Compare</button><button class="btn solid door-btn" data-to="exit" id="door3" disabled>Door →</button></div>
   </div>
 </section>
 
@@ -609,14 +615,14 @@ body.lit .room::before{display:none}
 <div class="modal" id="compare" role="dialog" aria-modal="true" aria-labelledby="cT"><div class="page">
   <button class="x" data-close aria-label="Close">×</button>
   <h2 id="cT">What did Kahlo borrow?</h2>
-  <p class="lbl">She posed like Saint Sebastian, a martyr. For each question, click the answer on <b>both</b> paintings. A wrong click costs a life.</p>
+  <p class="lbl">She posed like Saint Sebastian, a martyr. Find the four things she borrowed and made her own. Click one on either painting and it shows on both. A wrong click costs a life. Stuck? The hint tells you what to look for.</p>
   <ol class="cmpobj" id="cmpObj">
     <li data-o="gaze">Where does each one look?<small></small></li>
     <li data-o="wounds">What pierces each body?<small></small></li>
     <li data-o="column">What holds each body up?<small></small></li>
     <li data-o="cloth">What covers each body?<small></small></li>
   </ol>
-  <div class="cmp-bar"><span id="cmpCount">0 of 4 answered</span><span id="cmpMsg" role="status"></span><button class="btn" id="cmpHint">Hint</button></div>
+  <div class="cmp-bar"><span id="cmpCount">0 of 4 found</span><span id="cmpMsg" role="status"></span><button class="btn" id="cmpHint">Hint</button></div>
   <div class="cmp">
     <figure><div class="pic" id="spic"><img src="sebastian.jpg" alt="Andrea Mantegna, Saint Sebastian: bound to a column, pierced by arrows, eyes raised to heaven.">
       <button class="hot" data-o="gaze" style="left:41%;top:34%;width:22%;height:18%" aria-label="His face"></button>
@@ -1066,7 +1072,7 @@ ears.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!e.repea
 ears.addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' ') holdEnd() });
 document.addEventListener('keydown',e=>{ if(current==='r2'&&e.code==='Space'&&!R2.silent&&!$('.modal.on')){e.preventDefault(); if(!e.repeat) holdStart()} });
 document.addEventListener('keyup',e=>{ if(current==='r2'&&e.code==='Space') holdEnd() });
-const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['Behind her','A woman on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow behind her','A black shadow falls behind her legs and stretches back toward the bed, tying the living child to the dead.']};
+const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['The Dead','Her mother on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow behind her','A black shadow falls behind her legs and stretches back toward the bed, tying the living child to the dead.']};
 $$('#c2 .hot').forEach(b=>b.onclick=()=>{
   const k=b.dataset.k; if(R2.found.has(k)) return; R2.found.add(k); $$(`#c2 .hot[data-k="${k}"],#c2 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r2',k); toast('r2',...F2[k]); SFX.find.r2();
   if(R2.found.size===3&&!R2.scanned) later('r2',1900,()=>toast('r2','The paint feels thick here.','As if something were underneath it. Which tool sees through paint?',6000));
@@ -1112,23 +1118,26 @@ function hurt(big){ const c=$('#c3'); c.classList.remove('shake','shakeBig'); vo
 function nextUp3(){ const nx=markNext('r3'); if(nx&&!$('#r3 .end')) toastAfter('r3','Next',nx.textContent.replace(/\s+/g,' ').trim(),4200) }
 const NAILSVG='<svg viewBox="0 0 14 96"><defs><linearGradient id="nsh" x1="0" x2="1"><stop offset="0" stop-color="#5d646b"/><stop offset=".45" stop-color="#f1f3f5"/><stop offset="1" stop-color="#6f777e"/></linearGradient><radialGradient id="nhd" cx=".4" cy=".35"><stop offset="0" stop-color="#fbfcfd"/><stop offset=".6" stop-color="#a7aeb5"/><stop offset="1" stop-color="#5b6268"/></radialGradient></defs><path d="M5.3 8h3.4v74L7 96l-1.7-14z" fill="url(#nsh)"/><path d="M5.3 10h3.4M5.3 12.5h3.4M5.3 15h3.4M5.3 17.5h3.4" stroke="#4d545a" stroke-width=".7"/><ellipse cx="7" cy="5" rx="6.8" ry="3.6" fill="#6b737a"/><ellipse cx="7" cy="4.2" rx="6.5" ry="3.2" fill="url(#nhd)"/></svg>';
 function buildNails(){
-  if(nailEls.length) return; const layer=$('#nailLayer');
+  if(nailEls.length) return; const layer=$('#nailLayer'), cw=$('#c3').getBoundingClientRect().width||440, LT=Math.round(Math.max(64,Math.min(112,cw*.24)));
+  const SV=NAILSVG.replace('<svg ','<svg preserveAspectRatio="none" ');
   NAILS.forEach(([x,y,sticks])=>{
     const n=document.createElement('div'); n.className='nl'; n.style.left=x+'%'; n.style.top=y+'%';
-    const ang=(x<50?-150:-30)+(Math.random()*30-15), ux=Math.cos(ang*Math.PI/180), uy=Math.sin(ang*Math.PI/180), L=sticks?34:0, bx=ux*L, by=uy*L;
-    n.innerHTML='<div class="hole"></div><div class="shaft"></div><div class="guide"></div><div class="head" role="button" tabindex="0" aria-label="Nail: drag it out along the arrow"></div>'; layer.appendChild(n); nailEls.push(n);
-    const head=n.querySelector('.head'), shaft=n.querySelector('.shaft'), guide=n.querySelector('.guide'); let sx=0,sy=0,drag=false,moved=0;
-    guide.style.transform=`translate(${bx}px,${by}px) rotate(${ang}deg)`;
-    const place=(dx,dy)=>{ const X=bx+dx,Y=by+dy; head.style.transform=`translate(${X}px,${Y}px)`; shaft.style.width=Math.hypot(X,Y)+'px'; shaft.style.transform=`rotate(${Math.atan2(Y,X)}rad)`; return Math.hypot(X,Y) };
+    const ang=(x<50?-150:-30)+(Math.random()*30-15), ux=Math.cos(ang*Math.PI/180), uy=Math.sin(ang*Math.PI/180), V0=Math.round(LT*(sticks?.45:.16));
+    n.innerHTML=`<div class="hole"></div><div class="nailimg"><div class="nsvg" style="height:${LT}px">${SV}</div></div><div class="guide"></div><div class="head" role="button" tabindex="0" aria-label="Nail: drag it out along the arrow"></div>`;
+    layer.appendChild(n); nailEls.push(n);
+    const img=n.querySelector('.nailimg'), head=n.querySelector('.head'), guide=n.querySelector('.guide'); let sx=0,sy=0,drag=false,moved=0;
+    /* the nail slides out along its own axis; V is how much of it shows above the skin */
+    const place=(out,tilt)=>{ const V=Math.min(LT,V0+Math.max(0,out)); img.style.height=V+'px'; img.style.transform=`rotate(${ang+90+(tilt||0)}deg)`;
+      head.style.transform=`translate(${ux*V}px,${uy*V}px)`; guide.style.transform=`translate(${ux*V}px,${uy*V}px) rotate(${ang}deg)`; return V };
     n._reset=()=>{ n.classList.add('snap'); place(0,0); setTimeout(()=>n.classList.remove('snap'),260) };
     const bad=(h,p)=>{ drag=false; n.classList.remove('drag'); n._reset(); SFX.clink(); hurt(false); wrong('r3',h,p) };
     place(0,0);
     head.addEventListener('pointerdown',e=>{ if(n.classList.contains('out')||$('#r3 .death')) return; drag=true; moved=0; sx=e.clientX; sy=e.clientY; n.classList.add('drag'); head.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation() });
     head.addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-sx, dy=e.clientY-sy, d=Math.hypot(dx,dy); moved=Math.max(moved,d);
-      if(R3.returned){ place(dx/Math.max(1,d)*Math.min(d,22),dy/Math.max(1,d)*Math.min(d,22)); if(d>22) bad('It won’t come out again.','You already tried. The pain came back.'); return }
-      const along=dx*ux+dy*uy, side=Math.abs(dx*uy-dy*ux); place(dx,dy);
+      if(R3.returned){ place(Math.min(d,12)*.5,0); if(d>22) bad('It won’t come out again.','You already tried. The pain came back.'); return }
+      const along=dx*ux+dy*uy, sgn=dx*uy-dy*ux, side=Math.abs(sgn); place(along,Math.max(-12,Math.min(12,-sgn/4)));
       if(d>40&&(along<0||side>along*.8)) return bad('Wrong direction.','Pull straight out, along the arrow.');
-      if(along>95){ drag=false; n.classList.remove('drag'); pullOut(n) } });
+      if(V0+along>=LT){ drag=false; n.classList.remove('drag'); pullOut(n) } });
     const up=()=>{ if(!drag) return; drag=false; n.classList.remove('drag');
       if(moved<10){ n._reset(); toast('r3','Drag it out.','Hold the nail head and pull along the arrow, all the way.',2600); return }
       bad(R3.returned?'It won’t come out again.':'Not all the way.',R3.returned?'':'Pull it out in one long pull.') };
@@ -1205,45 +1214,43 @@ function shears(e,b,st){
   later('r3',1000,()=>{ SFX.snip(); s.remove(); hurt(true); setPain(R3.pain+5); fail('r3','Without it, she can’t stand.','The strap holds. The brace stays.');
     if(!R3.tried.brace){ R3.tried.brace=true; tick('r3','brace','fail'); check3() } });
 }
-function scanDone3(){ if(R3.scanned) return; R3.scanned=true; $('#lens3').classList.remove('on'); $('#sb3').classList.remove('on'); tick('r3','beneath'); SFX.find.r3();
+function scanDone3(){ if(R3.scanned) return; R3.scanned=true; $('#lens3').classList.remove('on'); $('#sb3').classList.remove('on'); SFX.find.r3();
   toast('r3','No second painting.','The hidden layer is her. She opened her own body for you.',6500); check3() }
 function check3(){
   const all3=R3.tried.nails&&R3.tried.column&&R3.tried.brace;
   if(all3&&!R3.ended){ R3.ended=true;
     later('r3',2200,()=>{ SFX.flatline(); if(A.scene&&A.scene.api.cl) A.scene.api.cl.gain.setTargetAtTime(.015,now(),1.5);
-      const left=[!R3.scanned&&'scan beneath her skin',!R3.cmp&&'compare her with Saint Sebastian'].filter(Boolean);
       const e=document.createElement('div'); e.className='end';
-      e.innerHTML=`<div><h2>You can’t fix her.</h2><p>No one could. In 1944 she wrote of a steel corset and an operation she feared. So she painted it, posed like a martyr, and looked straight back at us.</p>${left.length?`<p style="font-size:17px">Still to do: ${left.join(' and ')}.</p>`:''}<button class="btn solid" id="endGo">${left.length?'Keep going':'Continue'}</button></div>`;
+      e.innerHTML=`<div><h2>You can’t fix her.</h2><p>No one could. In 1944 she wrote of a steel corset and an operation she feared. So she painted it, posed like a martyr, and looked straight back at us.</p><button class="btn solid" id="endGo">See what she borrowed</button></div>`;
       $('#r3').appendChild(e); $('#r3').classList.add('warm');
-      $('#endGo').onclick=()=>{ e.remove(); check3(); if(!R3.cmp&&R3.scanned) openModal('compare'); else nextUp3() }; $('#endGo').focus() }) }
-  else if(!all3||$('#r3 .end')) nextUp3();
-  if(all3&&R3.scanned&&R3.cmp&&!UNLOCK.r3&&!$('#r3 .end')) unlock('r3');
+      const go=()=>{ if(!e.isConnected) return; e.remove(); openCompare() };
+      $('#endGo').onclick=go; $('#endGo').focus(); later('r3',6000,go) }) }
+  else if(!all3) nextUp3();
+  if(all3&&R3.cmp&&!UNLOCK.r3&&!$('#r3 .end')) unlock('r3');
 }
+function openCompare(){ $('#cmp3').hidden=false; renderCmp(); openModal('compare') }
 
-/* compare: the same symbol on both paintings, four questions */
-const CMPQ={gaze:{ans:'Sebastian looks up to heaven. Kahlo looks straight at you.',clue:'Look at their eyes. Where are they looking?'},
-  wounds:{ans:'His arrows became her nails, spread all over her body.',clue:'Both bodies are pierced. By what?'},
-  column:{ans:'His column stands behind him. Hers is inside her, and broken.',clue:'Each figure is held up by the same kind of object.'},
-  cloth:{ans:'Both wear a white cloth: his a martyr’s loincloth, hers wrapped like a sheet.',clue:'Look at what covers each lower body.'}};
-const CMP={}; Object.keys(CMPQ).forEach(k=>CMP[k]={s:false,k:false});
-let cmpHintKey=null;
-function cmpDone(){ return Object.keys(CMPQ).filter(k=>CMP[k].s&&CMP[k].k) }
+/* compare: find what Kahlo borrowed. One click marks the same thing on both paintings.
+   Each question stays hidden until the player asks for a hint or finds the answer. */
+const CMPQ={gaze:{q:'Where does each one look?',ans:'Sebastian looks up to heaven. Kahlo looks straight at you.'},
+  wounds:{q:'What pierces each body?',ans:'His arrows became her nails, spread all over her body.'},
+  column:{q:'What holds each body up?',ans:'His column stands behind him. Hers is inside her, and broken.'},
+  cloth:{q:'What covers each body?',ans:'Both wear a white cloth: his a martyr’s loincloth, hers wrapped like a sheet.'}};
+const CMP={}, SHOWN={}; Object.keys(CMPQ).forEach(k=>{CMP[k]=false;SHOWN[k]=false});
+function renderCmp(){ Object.keys(CMPQ).forEach(o=>{ const li=$(`#cmpObj [data-o="${o}"]`); li.classList.toggle('done',CMP[o]); li.classList.toggle('hidden-q',!CMP[o]&&!SHOWN[o]);
+  li.innerHTML=CMP[o]?`${CMPQ[o].q}<small>${CMPQ[o].ans}</small>`:(SHOWN[o]?`${CMPQ[o].q}<small></small>`:`? ? ?<small></small>`) });
+  $('#cmpCount').textContent=Object.values(CMP).filter(Boolean).length+' of 4 found' }
 $$('#spic .hot,#kpic .hot').forEach(h=>h.onclick=()=>{
-  const o=h.dataset.o, side=h.closest('#spic')?'s':'k'; if(CMP[o][side]) return; CMP[o][side]=true;
-  $$(`#${side==='s'?'spic':'kpic'} .hot[data-o="${o}"]`).forEach(x=>{x.classList.add('found');x.classList.remove('hint')}); SFX.find.r3();
-  const li=$(`#cmpObj [data-o="${o}"]`);
-  if(CMP[o].s&&CMP[o].k){ li.classList.add('done'); li.querySelector('small').textContent=CMPQ[o].ans; $('#cmpMsg').textContent='';
-    const n=cmpDone().length; $('#cmpCount').textContent=n+' of 4 answered';
-    if(n===4){ R3.cmp=true; tick('r3','compare'); $('#cmp3').classList.remove('pulse'); $('#cmpMsg').textContent='All four found. She borrowed the pose and made it her own.'; later('r3',2600,()=>{ closeModals(); check3() }) } }
-  else $('#cmpMsg').textContent=`Good. Now find the same thing on the ${side==='s'?'Kahlo':'Mantegna'}.`;
-});
+  const o=h.dataset.o; if(CMP[o]) return; CMP[o]=true;
+  $$(`#spic .hot[data-o="${o}"],#kpic .hot[data-o="${o}"]`).forEach(x=>{x.classList.add('found');x.classList.remove('hint')}); SFX.find.r3(); renderCmp();
+  $('#cmpMsg').textContent=CMPQ[o].ans;
+  if(Object.values(CMP).every(Boolean)){ R3.cmp=true; tick('r3','compare'); $('#cmp3').classList.remove('pulse'); $('#cmpMsg').textContent='All four found. She borrowed the martyr’s pose and made it her own.'; later('r3',2800,()=>{ closeModals(); check3() }) } });
 ['#spic','#kpic'].forEach(id=>$(id).addEventListener('click',e=>{ if(e.target.classList.contains('hot')||R3.cmp) return; wrong('r3','Not that one.','');
   if(LIVES.r3>0) $('#cmpMsg').textContent=`Not that one. You lost a life (${LIVES.r3} left).` }));
-$('#cmp3').onclick=()=>openModal('compare');
-$('#cmpHint').onclick=()=>{ const o=Object.keys(CMPQ).find(k=>!(CMP[k].s&&CMP[k].k)); if(!o) return;
-  if(cmpHintKey!==o){ cmpHintKey=o; $('#cmpMsg').textContent='Hint: '+CMPQ[o].clue+' (Ask again to be shown where.)'; return }
-  $('#cmpMsg').textContent='Here.'; const hs=$$(`#spic .hot[data-o="${o}"],#kpic .hot[data-o="${o}"]`).filter(h=>!h.classList.contains('found'));
-  hs.forEach(h=>h.classList.add('hint')); later('r3',4000,()=>hs.forEach(h=>h.classList.remove('hint'))) };
+$('#cmp3').onclick=openCompare;
+$('#cmpHint').onclick=()=>{ const o=Object.keys(CMPQ).find(k=>!CMP[k]); if(!o) return;
+  if(!SHOWN[o]){ SHOWN[o]=true; renderCmp(); $('#cmpMsg').textContent='Hint: '+CMPQ[o].q+' (Ask again to be shown where.)'; return }
+  $('#cmpMsg').textContent='Here.'; const hs=$$(`#spic .hot[data-o="${o}"],#kpic .hot[data-o="${o}"]`); hs.forEach(h=>h.classList.add('hint')); later('r3',4000,()=>hs.forEach(h=>h.classList.remove('hint'))) };
 
 let ecgRaf=0; function ecg(){ const cv=$('#ecg'), x=cv.getContext('2d'), W=cv.width, H=cv.height; let t=0; const pts=new Array(W).fill(H/2);
   const loop=()=>{ if(current!=='r3'){ecgRaf=0;return} const period=3600/(70+R3.pain*.5); t++; const ph=(t%Math.round(period))/period;
@@ -1263,23 +1270,22 @@ function drawCracks(){
 (()=>{ const f=$('#floaters');
   f.innerHTML=[0,1,2,3,4,5,6].map(i=>{ const left=i%2?72+Math.random()*24:2+Math.random()*22, top=8+Math.random()*70;
     return `<div style="position:absolute;left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:12px;height:82px;opacity:.55;animation:float ${(11+Math.random()*9).toFixed(1)}s ease-in-out infinite alternate;--dx:${(Math.random()*80-40).toFixed(0)}px;--dy:${(Math.random()*120-60).toFixed(0)}px;--r0:${(Math.random()*360).toFixed(0)}deg;--r1:${(Math.random()*360).toFixed(0)}deg">${NAILSVG}</div>` }).join('') })();
+renderCmp();
 ROOM.r3={
   enter(){ buildNails(); ecg(); if(!R3.ended){ titleCard('r3','The Column','Mexico City · 1944 · Goal: try to heal her'); drawCracks(); later('r3',3400,()=>{ const nx=markNext('r3'); if(nx) toastAfter('r3','Start here',nx.textContent.replace(/\s+/g,' ').trim(),4200) }) } },
-  hint(){ const CL={nails:'Every nail shows an arrow. Pull straight along it, all the way out.',column:'Her spine is broken. Which tool closes a wound?',brace:'Something holds her body together. Which tool cuts?',beneath:'Which tool could look beneath her skin?',compare:'She borrowed a famous pose. Open Compare.'};
-    const k=(!R3.tried.nails?'nails':!R3.tried.column?'column':!R3.tried.brace?'brace':!R3.scanned?'beneath':!R3.cmp?'compare':null); if(!k) return;
-    if(k==='compare'&&hintStage('r3',k)){ openModal('compare'); return }
-    if(k!=='compare'&&!hintStage('r3',k)){ toast('r3','Hint',CL[k]+' (Ask again to be shown where.)',5200); return }
-    if(k==='compare'){ toast('r3','Hint',CL[k]+' (Ask again to open it.)',5200); return }
+  hint(){ const CL={nails:'Every nail shows an arrow. Pull straight along it, all the way out.',column:'Her spine is broken. Which tool closes a wound?',brace:'Something holds her body together. Which tool cuts?'};
+    const k=(!R3.tried.nails?'nails':!R3.tried.column?'column':!R3.tried.brace?'brace':!R3.cmp?'compare':null); if(!k) return;
+    if(k==='compare'){ if(!$('#r3 .end')) openCompare(); return }
+    if(!hintStage('r3',k)){ toast('r3','Hint',CL[k]+' (Ask again to be shown where.)',5200); return }
     if(k==='nails'){ setTool('r3','pliers'); const n=nailEls.find(n=>!n.classList.contains('out')); if(n){ n.classList.add('hint'); later('r3',3500,()=>n.classList.remove('hint')) } toast('r3','This one.','Pull it along its arrow, all the way.',3500) }
     else if(k==='column') setTool('r3','needle');
-    else if(k==='brace'){ setTool('r3','shears'); const c=$('#c3'); STRAPS.forEach(([l,t,w,h])=>{ const z=document.createElement('div'); z.className='zonehint'; z.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%`; c.appendChild(z); later('r3',3500,()=>z.remove()); setTimeout(()=>z.remove(),3600) }); toast('r3','The straps.','Click any white strap with the shears.',3500) }
-    else if(k==='beneath'){ setTool('r3','scan'); toast('r3','Sweep the scanner','Move it slowly over her.',3500) } }
+    else if(k==='brace'){ setTool('r3','shears'); const c=$('#c3'); STRAPS.forEach(([l,t,w,h])=>{ const z=document.createElement('div'); z.className='zonehint'; z.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%`; c.appendChild(z); setTimeout(()=>z.remove(),3600) }); toast('r3','The straps.','Click any white strap with the shears.',3500) } }
 };
 RESET.r3=()=>{ EP.r3++; Object.assign(R3,{pulled:0,returned:false,tried:{nails:false,column:false,brace:false},ended:false,scanned:false,cmp:false}); R3.scan.cells.clear(); setPain(92);
   $('#nailLayer').innerHTML=''; nailEls.length=0; buildNails(); ST.i=-1; ST.active=false; ST.busy=false; $('#stitch').classList.remove('tear'); $('#stitch').hidden=true; HS.r3=null;
   $$('#r3 .end,#c3 .cut,#c3 .snip,#c3 .holdring,#c3 .zonehint').forEach(x=>x.remove()); $('#r3').classList.remove('warm');
   $('#nailCount').textContent='0/8'; $('#pile').textContent=''; $('#dishNails').innerHTML=''; $$('.flynail').forEach(x=>x.remove()); $('#sb3').classList.remove('on'); $('#sb3').firstChild.style.width='0'; $('#lens3').classList.remove('on');
-  Object.keys(CMP).forEach(k=>CMP[k]={s:false,k:false}); cmpHintKey=null; $$('#spic .hot,#kpic .hot').forEach(h=>h.classList.remove('found','hint')); $$('#cmpObj li').forEach(li=>{li.classList.remove('done');li.querySelector('small').textContent=''}); $('#diffs').innerHTML=''; $('#cmpCount').textContent='0 of 4 answered'; $('#cmpMsg').textContent='';
+  Object.keys(CMPQ).forEach(k=>{CMP[k]=false;SHOWN[k]=false}); $$('#spic .hot,#kpic .hot').forEach(h=>h.classList.remove('found','hint')); renderCmp(); $('#diffs').innerHTML=''; $('#cmpMsg').textContent=''; $('#cmp3').hidden=true;
   resetItems('r3'); lockDoor('r3'); setTool('r3','pliers') };
 
 /* ================= EXIT ================= */
