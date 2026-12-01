@@ -259,6 +259,12 @@ body.inside .hud{display:flex}
 .floaters{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
 .floaters svg{width:100%;height:100%;filter:drop-shadow(0 8px 6px #000)}
 @keyframes float{from{transform:translate(0,0) rotate(var(--r0,0deg))}to{transform:translate(var(--dx,30px),var(--dy,-50px)) rotate(var(--r1,40deg))}}
+.gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 45%,#1d0c0a 0,#050403 70%);transition:opacity 1.3s ease}
+.gate.out{opacity:0;pointer-events:none}.gate>div{display:grid;gap:18px;justify-items:center;padding:24px}
+.g-k{margin:0;letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:var(--dim)}.g-t{font-weight:400;font-size:clamp(48px,9vw,96px);color:#efe4cf;animation:breathe 5s ease-in-out infinite}
+.g-s{margin:0;font-size:15px;color:var(--dim)}@keyframes breathe{50%{opacity:.72;letter-spacing:.015em}}
+.narr{margin:14px auto 0;display:inline-flex;align-items:center;gap:8px}.narr i{display:inline-block;width:3px;height:12px;background:currentColor;animation:eq .9s ease-in-out infinite}.narr i:nth-child(2){animation-delay:-.3s}.narr i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{50%{transform:scaleY(.35)}}
 .thesis{max-width:60ch;margin:14px auto 0;font-size:19px}
 .thesis b{color:#f3d0c8}
 .placard{max-width:46ch;margin:6px auto 0;font-size:18px;color:#e8dccb;font-style:italic}
@@ -429,12 +435,13 @@ body.lit .room::before{display:none}
 </header>
 
 <!-- FOYER -->
+<div class="gate" id="gate" role="dialog" aria-label="Enter the gallery"><div><p class="g-k">A haunted gallery</p><h2 class="g-t">Cella Terroris</h2><button class="btn solid" id="gateGo">Enter the gallery</button><p class="g-s">Turn your sound on. Headphones recommended.</p></div></div>
 <section class="scene on" id="foyer">
   <div class="foyer-in">
     <div>
       <h1>Cella Terroris</h1>
       <p class="tag">The chamber of terror. Three rooms you should not enter.</p>
-      <p class="thesis">Our theme is <b>horror in trauma</b>. Fuseli, Munch and Kahlo each turned a terror they couldn't put into words into a painting. To escape each room, you have to truly look: find what's hidden, pick the right tool, and read the painting like an art historian.</p>
+      <button class="pill narr" id="skipNarr" hidden aria-label="Skip the narration"><i></i><i></i><i></i> Narration playing · Skip</button>
     </div>
     <ul class="rules">
       <li><b>Headphones on</b>, on a laptop</li>
@@ -588,7 +595,7 @@ body.lit .room::before{display:none}
     <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="again">Walk through again</button></div>
     <details class="src">
       <summary>Credits and sources</summary>
-      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
+      <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art Appreciation. Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool. Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Foyer music: an original music-box lullaby composed in code for this project. Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
       <p>Fuseli, Henry. <i>The Nightmare</i>. 1781. Oil on canvas, 101.7 × 127.1 cm. Detroit Institute of Arts.</p>
       <p>Munch, Edvard. <i>The Child and Death</i>. 1899. Oil on canvas, 100 × 90 cm. Kunsthalle Bremen.</p>
       <p>Kahlo, Frida. <i>The Broken Column</i>. 1944. Oil on canvas mounted on Masonite, 39.8 × 30.5 cm. Museo Dolores Olmedo, Mexico City.</p>
@@ -670,6 +677,10 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gentle=false, current='foyer', lit=false;
 
 /* ================= AUDIO ================= */
+/* the opening narration and foyer music start downloading right away; they play after the first click */
+const PRE={}, BUF={}; ['narration','music-foyer'].forEach(n=>{ PRE[n]=fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>null) });
+function getBuf(n){ if(BUF[n]) return Promise.resolve(BUF[n]); return PRE[n].then(b=>b&&A.ctx?A.ctx.decodeAudioData(b.slice(0)):null).then(x=>{ if(x) BUF[n]=x; return x }).catch(()=>null) }
+const NARR={src:null,g:null};
 const A={ctx:null,master:null,noise:null,scene:null,muted:false,scream:null,clips:{}};
 function clip(n,vol,o){ if(!A.ctx||!A.clips[n]) return false; o=o||{}; const s=A.ctx.createBufferSource(); s.buffer=A.clips[n]; s.playbackRate.value=o.rate||1; s.loop=!!o.loop; const g=A.ctx.createGain(); g.gain.value=vol||1; s.connect(g);
   let d=o.dest||A.master; if(o.pan&&A.ctx.createStereoPanner){ const pn=A.ctx.createStereoPanner(); pn.pan.value=o.pan; pn.connect(d); d=pn } g.connect(d); s.start(0,o.off||0); return s }
@@ -739,6 +750,13 @@ const SFX={
     src.start(t); vib.start(t); br.start(t,Math.random()); [src,vib,br].forEach(n=>n.stop(t+dur+.05));
   }
 };
+function playNarration(){ getBuf('narration').then(buf=>{ if(!buf||current!=='foyer'||NARR.src) return;
+  const s=A.ctx.createBufferSource(); s.buffer=buf; const g=gain(1,A.master); s.connect(g); NARR.src=s; NARR.g=g;
+  s.onended=()=>{ if(NARR.src!==s) return; NARR.src=null; $('#skipNarr').hidden=true; if(A.scene&&A.scene.api.duck) A.scene.api.duck(false) };
+  if(A.scene&&A.scene.api.duck) A.scene.api.duck(true); $('#skipNarr').hidden=false; s.start(now()+.05) }) }
+function stopNarration(){ $('#skipNarr').hidden=true; const s=NARR.src; if(!s) return; NARR.src=null; const t=now();
+  NARR.g.gain.cancelScheduledValues(t); NARR.g.gain.setValueAtTime(NARR.g.gain.value,t); NARR.g.gain.linearRampToValueAtTime(0,t+.8); setTimeout(()=>{try{s.stop()}catch(e){}},900);
+  if(A.scene&&A.scene.api.duck) A.scene.api.duck(false) }
 const SOUND={
   r1(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',200,1,gain(.5,s.g));
     [55,55.4,65.4,41.2].forEach((f,i)=>s.nodes.push(osc('sawtooth',f,gain(.16,lp),i*4))); s.nodes.push(osc('sine',.07,gain(110,lp.frequency)));
@@ -777,6 +795,8 @@ const SOUND={
   exit(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',1200,.6,s.g), pad=gain(.035,lp);
     [130.8,261.6,329.6,392,493.9].forEach(f=>s.nodes.push(osc('triangle',f,pad,Math.random()*8-4)));
     const pent=[523.3,587.3,659.3,784,880]; every(s,3200,()=>blip('sine',pent[Math.floor(Math.random()*5)],.05,.02,2.8,s.g)) },
+  foyer(){ const s=newScene(); if(!s) return; const bus=gain(NARR.src?.12:.26,s.g); s.api.duck=on=>bus.gain.setTargetAtTime(on?.12:.26,now(),on?.25:1.2);
+    getBuf('music-foyer').then(buf=>{ if(!buf||A.scene!==s) return; const m=A.ctx.createBufferSource(); m.buffer=buf; m.loop=true; m.connect(bus); m.start(); s.nodes.push(m) }) },
   corridor(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',300,1,gain(.4,s.g)); s.nodes.push(osc('sawtooth',36.7,gain(.2,lp))); every(s,900,()=>blip('sine',40,.25,.01,.4,s.g)) }
 };
 
@@ -882,14 +902,17 @@ $$('.back-btn').forEach(b=>b.onclick=roomBack);
 document.addEventListener('pointerdown',()=>{ try{window.focus()}catch(e){} },true);
 function go(id){
   $$('.scene').forEach(s=>s.classList.toggle('on',s.id===id));
-  current=id; document.body.classList.toggle('inside',id!=='foyer');
+  current=id; document.body.classList.toggle('inside',id!=='foyer'); if(id!=='foyer') stopNarration();
   $$('#nav button').forEach(b=>b.classList.toggle('cur',b.dataset.go===id));
   window.scrollTo(0,0); closeModals();
   if(id==='exit'&&lit) setLit(false);
   if(!lit&&SOUND[id]) SOUND[id](); else stopScene();
   if(ROOM[id]&&ROOM[id].enter) ROOM[id].enter();
 }
-function start(g){ gentle=g; document.body.classList.toggle('gentle',g); initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume(); travel('r1') }
+function start(g){ gentle=g; document.body.classList.toggle('gentle',g); initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume(); if(A.master&&!A.muted) A.master.gain.setTargetAtTime(g?.45:.9,now(),.2); travel('r1') }
+$('#gateGo').onclick=()=>{ initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume(); const gt=$('#gate'); gt.classList.add('out'); setTimeout(()=>gt.remove(),1400);
+  if(A.ctx){ if(!lit) SOUND.foyer(); setTimeout(playNarration,1500) } try{$('#enter').focus({preventScroll:true})}catch(e){} };
+$('#skipNarr').onclick=stopNarration;
 $('#enter').onclick=()=>start(false);
 $('#enterGentle').onclick=()=>start(true);
 $$('#nav button').forEach(b=>b.onclick=()=>{initAudio();go(b.dataset.go)});
