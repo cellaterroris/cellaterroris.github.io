@@ -488,7 +488,12 @@ body.lit .room::before{display:none}
         <button class="hot hitonly" data-k="girl" style="left:15%;top:38%;width:42%;height:36%" aria-label="The girl"></button>
         <button class="hot hitonly" data-k="girl" style="left:25%;top:74%;width:20%;height:13%" aria-label="The girl"></button>
         <button class="hot" data-k="mother" style="left:72%;top:8%;width:28%;height:22%;border-radius:20%" aria-label="Behind her"></button>
-        <button class="hot" data-k="shadow" style="left:17%;top:87%;width:38%;height:13%" aria-label="Beneath her"></button>
+        <div class="ring" data-ring="shadow" style="left:48%;top:63%;width:9%;height:28%;transform:rotate(23deg)"></div>
+        <button class="hot hitonly" data-k="shadow" style="left:55%;top:62%;width:6%;height:10%" aria-label="The shadow behind her legs"></button>
+        <button class="hot hitonly" data-k="shadow" style="left:49%;top:71%;width:9%;height:6%" aria-label="The shadow behind her legs"></button>
+        <button class="hot hitonly" data-k="shadow" style="left:46%;top:76%;width:9%;height:5%" aria-label="The shadow behind her legs"></button>
+        <button class="hot hitonly" data-k="shadow" style="left:45%;top:81%;width:7%;height:5%" aria-label="The shadow behind her legs"></button>
+        <button class="hot hitonly" data-k="shadow" style="left:44.5%;top:86%;width:6%;height:5%" aria-label="The shadow behind her legs"></button>
         <div class="lens" id="lens2"></div>
         <div class="scanbar" id="sb2"><span></span></div>
       </div>
@@ -964,7 +969,7 @@ $$('#c1 .hot').forEach(b=>b.onclick=()=>{
 });
 function turn1(){
   R1.turned=!R1.turned; const f=$('#flip1'); f.classList.remove('strain'); f.classList.toggle('turned',R1.turned);
-  $('#m1').style.opacity=R1.turned?0:''; $$('#c1 .hot').forEach(h=>h.hidden=R1.turned); $('#lens1').classList.remove('on'); puff('lowpass',300,.4,.05,1.2);
+  $('#m1').style.opacity=R1.turned?0:''; $$('#c1 .hot,#c1 .ring').forEach(h=>h.hidden=R1.turned); $('#lens1').classList.remove('on'); puff('lowpass',300,.4,.05,1.2);
   if(R1.turned&&!R1.backSeen) later('r1',1600,()=>{ R1.backSeen=true; tick('r1','back'); SFX.find.r1(); toast('r1','A woman on the back','Often thought to be Anna Landolt, whom Fuseli loved and couldn’t marry.'+(R1.found.size<3?' Turn it back to keep searching the front.':''),6000); check1() });
   else if(!R1.turned&&R1.found.size<3) later('r1',1600,()=>toast('r1','The front again.','Take the candle. Find what hides in the dark.',3000));
 }
@@ -979,7 +984,7 @@ ROOM.r1={
     setTool('r1','look'); const hs=$$(`#c1 .hot[data-k="${k}"],#c1 .ring[data-ring="${k}"]`); hs.forEach(h=>h.classList.add('hint')); $('#m1').style.opacity=.35; later('r1',3500,()=>{hs.forEach(h=>h.classList.remove('hint'));if(!R1.turned)$('#m1').style.opacity=''}) }
 };
 RESET.r1=()=>{ EP.r1++; R1.found.clear(); R1.turned=false; R1.backSeen=false; R1.offered=false;
-  $('#flip1').classList.remove('turned','strain'); $('#m1').style.opacity=''; $$('#c1 .hot').forEach(h=>{h.hidden=false;h.classList.remove('found','hint')}); $$('#c1 .ring').forEach(x=>x.classList.remove('found','hint')); HS.r1=null;
+  $('#flip1').classList.remove('turned','strain'); $('#m1').style.opacity=''; $$('#c1 .hot').forEach(h=>{h.hidden=false;h.classList.remove('found','hint')}); $$('#c1 .ring').forEach(x=>{x.hidden=false;x.classList.remove('found','hint')}); HS.r1=null;
   $('#lens1').classList.remove('on'); $$('#r1 .holdring').forEach(x=>x.remove()); resetItems('r1'); DONE.r1=false; $('#decode1').hidden=true; $('#decode1').classList.remove('pulse'); lockDoor('r1'); setTool('r1','look') };
 
 /* ================= ROOM II · 1899 ================= */
@@ -999,7 +1004,7 @@ ROOM.r2={
       $$('.rings i').forEach(i=>i.style.animationDuration=(3-R2.level*2.2)+'s'); r2.style.setProperty('--lvl',R2.level.toFixed(2)); R2.raf=requestAnimationFrame(loop) };
     R2.raf=requestAnimationFrame(loop);
   },
-  hint(){ const CL={silence:'The voices fade only if you hold on, long enough.',girl:'Who is closest to you?',mother:'Who lies behind her?',shadow:'Look down. What lies under her feet?',beneath:'Which tool can see through paint?'};
+  hint(){ const CL={silence:'The voices fade only if you hold on, long enough.',girl:'Who is closest to you?',mother:'Who lies behind her?',shadow:'Look behind her legs. What falls there?',beneath:'Which tool can see through paint?'};
     const k=!R2.silent?'silence':(['girl','mother','shadow'].find(k=>!R2.found.has(k))||(!R2.scanned?'beneath':(!DONE.r2?'decode':null))); if(!k) return;
     if(k==='decode'){ openDecode('r2'); return }
     if(!hintStage('r2',k)){ toast('r2','Hint',CL[k]+' (Ask again to be shown where.)',5200); return }
@@ -1030,7 +1035,7 @@ ears.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&!e.repea
 ears.addEventListener('keyup',e=>{ if(e.key==='Enter'||e.key===' ') holdEnd() });
 document.addEventListener('keydown',e=>{ if(current==='r2'&&e.code==='Space'&&!R2.silent&&!$('.modal.on')){e.preventDefault(); if(!e.repeat) holdStart()} });
 document.addEventListener('keyup',e=>{ if(current==='r2'&&e.code==='Space') holdEnd() });
-const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['Behind her','A woman on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow beneath her','A dark shadow pools under her feet and stretches toward the bed, tying the living child to the dead.']};
+const F2={girl:['The girl','Pushed to the front, facing us. She is the emphasis.'],mother:['Behind her','A woman on the bed, eyes closed. Death stays in the background.'],shadow:['The shadow behind her','A black shadow falls behind her legs and stretches back toward the bed, tying the living child to the dead.']};
 $$('#c2 .hot').forEach(b=>b.onclick=()=>{
   const k=b.dataset.k; if(R2.found.has(k)) return; R2.found.add(k); $$(`#c2 .hot[data-k="${k}"],#c2 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r2',k); toast('r2',...F2[k]); SFX.find.r2();
   if(R2.found.size===3&&!R2.scanned) later('r2',1900,()=>toast('r2','The paint feels thick here.','As if something were underneath it. Which tool sees through paint?',6000));
