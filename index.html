@@ -1017,7 +1017,7 @@ const R1={found:new Set(),turned:false,backSeen:false,offered:false};
 })();
 $$('#c1 .hot').forEach(b=>b.onclick=()=>{
   const k=b.dataset.k; if(R1.found.has(k)||R1.turned) return; R1.found.add(k); $$(`#c1 .hot[data-k="${k}"],#c1 .ring[data-ring="${k}"]`).forEach(x=>x.classList.add('found')); tick('r1',k); toast('r1',...F1[k]); SFX.find.r1(); SFX.say(k);
-  if(R1.found.size===3&&!R1.backSeen) later('r1',1900,()=>toast('r1','You hear something behind the canvas.','Pick up the Hand. Press and hold the painting to turn it.',6000));
+  if(R1.found.size===3&&!R1.backSeen) later('r1',1900,()=>toast('r1','You noticed something behind the canvas.','Pick up the Hand. Press and hold the painting to turn it.',6000));
   check1();
 });
 function turn1(){
