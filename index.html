@@ -451,7 +451,7 @@ body.lit .room::before{display:none}
   <button class="brand" id="brand" title="Back to the title page">Cella Terroris</button>
   <nav id="nav" aria-label="Rooms"><button data-go="r1">I · 1781</button><button data-go="r2">II · 1899</button><button data-go="r3">III · 1944</button><button data-go="exit">Exit</button></nav>
   <div class="keyring" id="keyring" aria-label="Keys collected: 0 of 3"><span class="kslot" data-k="r1" title="Key I"><img src="key.png" alt=""></span><span class="kslot" data-k="r2" title="Key II"><img src="key.png" alt=""></span><span class="kslot" data-k="r3" title="Key III"><img src="key.png" alt=""></span></div>
-  <button class="pill" id="replay" title="Start the whole game over" aria-label="Replay the whole game">↺<span class="rl"> Replay</span></button>
+  <button class="pill" id="replay" title="Replay this room or the whole game" aria-label="Replay">↺<span class="rl"> Replay</span></button>
   <button class="pill" id="mute" aria-pressed="false">Sound on</button>
   <button class="lights" id="lightsBtn">Lights on</button>
 </header>
@@ -685,8 +685,9 @@ body.lit .room::before{display:none}
 
 <div class="dialog" id="dlgReplay" role="dialog" aria-modal="true" aria-labelledby="rpT">
   <div class="box">
-    <h2 id="rpT">Start over?</h2>
-    <p>Your keys and progress will be lost, and the gallery begins again at the entrance.</p>
+    <h2 id="rpT">Replay</h2>
+    <p id="rpTxt">Start the whole gallery again from the entrance.</p>
+    <button class="btn" id="rpRoom" hidden>Replay this room</button>
     <button class="btn" id="rpGo">Start the whole game over</button>
     <button class="btn" id="rpNo">Keep playing</button>
   </div>
@@ -969,7 +970,14 @@ $('#enter').onclick=()=>start(false);
 $('#enterGentle').onclick=()=>start(true);
 $$('#nav button').forEach(b=>b.onclick=()=>{initAudio();go(b.dataset.go)});
 $$('.door-btn').forEach(b=>b.onclick=()=>travel(b.dataset.to));
-const replayAsk=()=>{ $('#dlgReplay').classList.add('on'); $('#rpNo').focus() };
+/* replay: this room only (its key and findings reset), or the whole game */
+const replayAsk=()=>{ const inRoom=['r1','r2','r3'].includes(current), rb=$('#rpRoom'); rb.hidden=!inRoom;
+  if(inRoom) rb.textContent='Replay this room: '+SIGN[current][0];
+  $('#rpTxt').textContent=inRoom?'Play this room again from the start, or start the whole gallery over. Replaying a room resets its key and what you found there.':'Start the whole gallery again from the entrance. Your keys and progress will be lost.';
+  $('#dlgReplay').classList.add('on'); (inRoom?rb:$('#rpNo')).focus() };
+function replayRoom(r){ $$('.modal').forEach(m=>m.classList.remove('on')); const d=$('#'+r+' .death'); if(d) d.remove(); $('#toast'+r.slice(1)).classList.remove('on');
+  RESET[r](); LIVES[r]=3; COOL[r]=0; renderLives(r); if(r==='r1') setTool('r1','none'); if(!lit&&SOUND[r]) SOUND[r](); ROOM[r].enter() }
+$('#rpRoom').onclick=()=>{ $('#dlgReplay').classList.remove('on'); if(['r1','r2','r3'].includes(current)) replayRoom(current) };
 $('#replay').onclick=replayAsk; $('#restart0').onclick=replayAsk; $('#rpNo').onclick=()=>$('#dlgReplay').classList.remove('on');
 $('#rpGo').onclick=()=>{ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){} location.reload() };
 $('#brand').onclick=()=>{ if(current!=='foyer') go('foyer') };
