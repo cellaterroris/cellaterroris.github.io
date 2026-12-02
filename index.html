@@ -421,6 +421,59 @@ body.inside .hud{display:flex}
 .exit-in{max-width:760px;margin:0 auto;padding:100px max(5vw,16px) 50px}
 .exit-in h2{font-size:clamp(44px,7vw,76px);font-weight:500}
 .exit-in .lead{font-size:21px;margin:10px 0 26px}
+/* ===== finale ===== */
+.finale{position:fixed;inset:0;z-index:300;background:#000;color:#efe4cf;opacity:0;pointer-events:none;transition:opacity 1.6s ease;overflow:hidden;user-select:none;-webkit-user-select:none}
+.finale.on{opacity:1;pointer-events:auto}
+.fn-stage{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 8vw;font-family:"Cormorant Garamond",Garamond,serif;font-style:italic;font-size:clamp(30px,4.3vw,60px);line-height:1.25;opacity:0;transition:opacity 1.4s ease}
+.fn-stage.show{opacity:1}.fn-line{max-width:22ch}.fn-stage .l2{display:block;margin-top:.35em;color:#e6493b;text-shadow:0 0 22px #8f2219}
+.fn-stage .w,.exit-hero .q .w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(6px);animation:ink 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+.fn-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity 2s ease}
+.fn-title.show{opacity:1}
+.fn-title h2{font-family:"UnifrakturMaguntia",serif;font-weight:400;font-size:clamp(64px,12vw,176px);line-height:1;margin:0;color:#efe4cf;text-shadow:0 0 46px #8f221977}
+.fn-title.show h2{animation:slam 1.3s cubic-bezier(.15,.85,.25,1) both,flick 5s steps(1) 1.4s infinite}
+.fn-title p{margin:18px 0 0;font-family:"IM Fell English",serif;letter-spacing:.42em;text-transform:uppercase;font-size:14px;color:#a89a86;opacity:0}
+.fn-title.show p{animation:fadein 2s 1.5s forwards}
+@keyframes slam{0%{transform:scale(1.4);filter:blur(16px);opacity:0}55%{opacity:1}100%{transform:none;filter:blur(0);opacity:1}}
+@keyframes flick{0%,100%{opacity:1}6%{opacity:.3}7%{opacity:1}9%{opacity:.55}10%{opacity:1}61%{opacity:.82}62%{opacity:1}}
+@keyframes fadein{to{opacity:1}}
+.fn-crawl{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;-webkit-mask-image:linear-gradient(transparent 0,#000 13%,#000 85%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 13%,#000 85%,transparent 100%)}
+.fn-crawl.show{opacity:1}
+.fn-roll{position:absolute;left:0;right:0;top:0;will-change:transform;text-align:center;padding:0 6vw 10vh}
+.fn-roll h4{margin:74px 0 16px;font:400 13px/1 "IM Fell English",serif;letter-spacing:.34em;text-transform:uppercase;color:#c9a24a}
+.fn-roll .nm{margin:2px 0;font-family:"Cormorant Garamond",Garamond,serif;font-size:31px;line-height:1.3;color:#f2e8d6}.fn-roll .nm.sm{font-size:25px;font-style:italic}
+.fn-roll .sub{margin:8px auto 0;max-width:640px;font-size:17px;line-height:1.55;color:#bfb3a0}
+.fn-head .fn-k{margin:0;font:400 14px/1 "IM Fell English",serif;letter-spacing:.38em;text-transform:uppercase;color:#a89a86}.fn-head .fn-k2{margin:14px 0 0;font-size:19px;color:#d9cdb9}
+.fn-works{display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center;gap:34px;margin-top:6px}.fn-works.one{grid-template-columns:minmax(0,300px)}
+.fn-works figure{margin:0}.fn-works img{display:block;margin:0 auto 12px;height:190px;width:auto;max-width:100%;object-fit:contain;border:7px solid #2b2119;box-shadow:0 14px 34px #000,0 0 0 1px #6b5440}
+.fn-works figcaption b{display:block;font:400 12px/1.3 "IM Fell English",serif;letter-spacing:.22em;text-transform:uppercase;color:#c9a24a}
+.fn-works figcaption span{display:block;margin-top:6px;font-family:"Cormorant Garamond",serif;font-size:21px;line-height:1.25;color:#f2e8d6}.fn-works figcaption small{display:block;margin-top:4px;font-size:15px;color:#a89a86}
+.fn-learn{max-width:700px;margin:0 auto;display:grid;gap:18px}.fn-learn div{font-size:18px;line-height:1.5;color:#e6dccb}.fn-learn b{display:block;font-family:"Cormorant Garamond",serif;font-size:27px;font-style:italic;color:#f3d27a}
+.fn-cited{max-width:700px;margin:0 auto;text-align:left}.fn-cited p{margin:0 0 13px;padding-left:2em;text-indent:-2em;font-size:17.5px;line-height:1.5;color:#e6dccb}.fn-cited a{color:#e8c77a}
+.fn-snd{max-width:700px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;text-align:left}.fn-snd p{margin:0;font-size:17px;line-height:1.4;color:#e6dccb}.fn-snd span{display:block;font-size:14px;color:#a89a86}
+.fn-fine{font-size:14.5px!important;margin-top:60px!important}
+.fn-last{margin:110px 0 30px}.fn-logo{margin:0;font-family:"UnifrakturMaguntia",serif;font-size:58px;color:#efe4cf}.fn-last .fn-k{margin:12px 0 0;font:400 13px/1 "IM Fell English",serif;letter-spacing:.4em;text-transform:uppercase;color:#a89a86}
+.fn-cont{display:none;margin:30px auto 0;color:#efe4cf}
+.fn-crawl.static{overflow:auto;-webkit-mask-image:none;mask-image:none}.fn-crawl.static .fn-roll{position:static;transform:none!important;padding-top:12vh}.fn-crawl.static .fn-cont{display:inline-block}
+.fn-ctl{position:absolute;right:20px;bottom:16px;display:flex;gap:16px;align-items:center;font-size:13px;color:#7d7262;z-index:2}
+.fn-tip{opacity:0;transition:opacity 1s}.finale.crawl .fn-tip{opacity:1}
+.fn-skip{background:none;border:1px solid #4d4236;color:#cfc3b0;padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px;font:inherit;font-size:14px}.fn-skip:hover,.fn-skip:focus-visible{border-color:#c9a24a;color:#f3d27a}
+@media(max-width:760px){.fn-works{grid-template-columns:minmax(0,280px)}.fn-snd{grid-template-columns:1fr}.fn-tip{display:none}.fn-roll .nm{font-size:27px}}
+/* exit: the final question */
+#exit{background:linear-gradient(180deg,#000 0,#080605 92vh,#1f1712 130vh,#3a2c22 100%)}
+.exit-hero{min-height:100dvh;max-width:900px;margin:0 auto;padding:96px max(6vw,16px) 40px;display:grid;align-content:center;justify-items:center;gap:20px;text-align:center}
+.exit-hero .kicker{margin:0;font:400 13px/1 "IM Fell English",serif;letter-spacing:.36em;text-transform:uppercase;color:#a89a86}
+.exit-hero .q{margin:0;font-family:"Cormorant Garamond",Garamond,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5.4vw,70px);line-height:1.14;color:#efe4cf;text-shadow:0 0 30px #000}
+#exit .reflect{width:min(640px,100%);background:none;box-shadow:none;padding:0;color:#efe4cf}
+#exit .reflect textarea{min-height:92px;resize:vertical;text-align:center;font:italic 23px/1.45 "Cormorant Garamond",Garamond,serif;color:#f6ecda;background:#ffffff07;border:0;border-bottom:1px solid #8a7a66;padding:14px 12px}
+#exit .reflect textarea:focus{outline:none;border-bottom-color:#e8c77a;background:#ffffff0c}#exit .reflect textarea::placeholder{color:#8d8170}
+#exit .reflect .btn{color:#efe4cf;margin-top:14px}#exit .reflect .btn:hover{background:#efe4cf;color:#1a1512}
+#exit .reflect small{color:#8d8170}#exit .reply{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:#e8c77a;animation:fadein 2s both}
+.end-row{justify-content:center;margin-top:4px}.scrollcue{margin:10px 0 0;font-size:14px;color:#8d8170}
+.exit-in h2{font-size:clamp(36px,5vw,56px)}
+.lantern{position:fixed;z-index:60;pointer-events:none;text-align:center;font:italic 23px/1.45 "Cormorant Garamond",Garamond,serif;color:#ffe6b0;text-shadow:0 0 16px #ffb84d,0 0 42px #ff8a3a99;animation:rise 6s cubic-bezier(.45,0,.75,1) forwards}
+@keyframes rise{0%{opacity:1;transform:none;filter:none}65%{opacity:.75}100%{opacity:0;transform:translateY(-60vh) scale(.78);filter:blur(5px)}}
+@media(prefers-reduced-motion:reduce){.fn-title.show h2{animation:fadein 1s both}.lantern{animation:fadein .01s reverse both}}
+
 .reflect{background:var(--parch);color:#241b14;padding:clamp(20px,3vw,32px);box-shadow:0 30px 70px #0008}
 .reflect h3{font-size:clamp(28px,3.4vw,38px);margin-bottom:12px}
 .reflect textarea{width:100%;min-height:120px;font:17px/1.5 "EB Garamond",serif;padding:12px;border:1px solid #b9a88f;background:#fffaf1;color:#241b14}
@@ -601,24 +654,28 @@ body.lit .room::before{display:none}
 
 <!-- EXIT -->
 <section class="scene" id="exit" aria-label="Exit Hall">
-  <div class="exit-in">
-    <h2>You made it out.</h2>
-    <p class="lead">Fuseli, Munch and Kahlo didn't hide what hurt. They painted it.</p>
-    <div class="learned">
-      <div><b>Look</b>Every painting has three layers: what you see, what it symbolizes, what it means.</div>
-      <div><b>Look again</b>Each one hid something: a portrait on the back, a painting underneath, a body opened up.</div>
-      <div><b>Look inward</b>Terror can be beautiful. Burke called it the sublime, in Fuseli's own century.</div>
-    </div>
+  <div class="exit-hero">
+    <p class="kicker">Before you go</p>
+    <h2 class="q" id="exitQ" data-t="What are you hiding beneath your own surface?">What are you hiding beneath your own surface?</h2>
     <div class="reflect">
-      <h3>What are you hiding beneath your own surface?</h3>
       <label class="sr" for="answer">Your reflection</label>
       <textarea id="answer" placeholder="A fear, a grief, a worry…"></textarea>
       <button class="btn" id="leave">Leave it here</button>
       <small>Stays on this device only.</small>
       <p class="reply" id="reply" hidden>Naming it is where facing it begins.</p>
     </div>
-    <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="again">Walk through again</button></div>
-    <details class="src">
+    <div class="row end-row"><button class="btn" id="fnAgain">Watch the ending again</button><button class="btn" id="again">Walk through again</button></div>
+    <p class="scrollcue">What the rooms taught, and every source, are below ↓</p>
+  </div>
+  <div class="exit-in">
+    <h2>What the rooms taught</h2>
+    <p class="lead">Fuseli, Munch and Kahlo didn't hide what hurt. They painted it.</p>
+    <div class="learned">
+      <div><b>Look</b>Every painting has three layers: what you see, what it symbolizes, what it means.</div>
+      <div><b>Look again</b>Each one hid something: a portrait on the back, a painting underneath, a body opened up.</div>
+      <div><b>Look inward</b>Terror can be beautiful. Burke called it the sublime, in Fuseli's own century.</div>
+    </div>
+    <details class="src" open>
       <summary>Credits and sources</summary>
       <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art History (15th Century to Present). Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool.</p>
       <p class="credit-line">Narrated by <b>Mico Uy</b></p>
@@ -688,6 +745,12 @@ body.lit .room::before{display:none}
   <ul class="diffs" id="diffs"></ul>
 </div></div>
 
+<div class="finale" id="finale" aria-live="polite">
+  <div class="fn-stage" id="fnText"></div>
+  <div class="fn-title" id="fnTitle"><h2>Cella Terroris</h2><p>The chamber of terror</p></div>
+  <div class="fn-crawl" id="fnCrawl"><div class="fn-roll" id="fnRoll"></div></div>
+  <div class="fn-ctl"><span class="fn-tip">Hold to speed up · scroll to read at your own pace</span><button class="fn-skip" id="fnSkip">Skip ▸</button></div>
+</div>
 <div class="dialog" id="dlgReplay" role="dialog" aria-modal="true" aria-labelledby="rpT">
   <div class="box">
     <h2 id="rpT">Replay</h2>
@@ -849,6 +912,8 @@ const SOUND={
   exit(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',1200,.6,s.g), pad=gain(.035,lp);
     [130.8,261.6,329.6,392,493.9].forEach(f=>s.nodes.push(osc('triangle',f,pad,Math.random()*8-4)));
     const pent=[523.3,587.3,659.3,784,880]; every(s,3200,()=>blip('sine',pent[Math.floor(Math.random()*5)],.05,.02,2.8,s.g)) },
+  finale(){ const s=newScene(); if(!s) return; const bus=gain(.36,s.g);
+    getBuf('music-foyer').then(buf=>{ if(!buf||A.scene!==s) return; const m=A.ctx.createBufferSource(); m.buffer=buf; m.loop=true; m.playbackRate.value=.86; m.connect(bus); m.start(); s.nodes.push(m) }) },
   foyer(){ const s=newScene(); if(!s) return; const bus=gain(NARR.src?.12:.26,s.g); s.api.duck=on=>bus.gain.setTargetAtTime(on?.12:.26,now(),on?.25:1.2);
     getBuf('music-foyer').then(buf=>{ if(!buf||A.scene!==s) return; const m=A.ctx.createBufferSource(); m.buffer=buf; m.loop=true; m.connect(bus); m.start(); s.nodes.push(m) }) },
   corridor(){ const s=newScene(); if(!s) return; const lp=filt('lowpass',300,1,gain(.4,s.g)); s.nodes.push(osc('sawtooth',36.7,gain(.2,lp))); every(s,900,()=>blip('sine',40,.25,.01,.4,s.g)) }
@@ -948,9 +1013,9 @@ function travel(to){
 }
 function openDoor(){ if(!pending||walking) return; walking=true; const to=pending; initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume();
   const dw=$('#doorway'); dw.classList.add('open'); SFX.creak();
-  if(reduce){ pending=null; go(to); return }
+  if(reduce){ pending=null; arrive(to); return }
   setTimeout(()=>{ dw.classList.add('walk'); $('#corridor').classList.add('walking') },1100);
-  setTimeout(()=>{ pending=null; walking=false; go(to) },2100) }
+  setTimeout(()=>{ pending=null; walking=false; arrive(to) },2100) }
 function corridorBack(){ if(walking) return; const i=ORDER.indexOf(pending); pending=null; go(from&&from!=='corridor'?from:ORDER[Math.max(0,i-1)]) }
 function roomBack(){ const i=ORDER.indexOf(current); if(i>=1) go(ORDER[i-1]) }
 function roomNext(){ const i=ORDER.indexOf(current); if(i<1||i>=ORDER.length-1) return; if(UNLOCK[current]) travel(ORDER[i+1]); else fail(current,'The door is locked.','Finish this room first. Check the list at the bottom.') }
@@ -973,8 +1038,74 @@ $('#gateGo').onclick=()=>{ initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.c
 $('#skipNarr').onclick=()=>{ if(NARR.src) stopNarration(); else playNarration() };
 $('#enter').onclick=()=>start(false);
 $('#enterGentle').onclick=()=>start(true);
-$$('#nav button').forEach(b=>b.onclick=()=>{initAudio();go(b.dataset.go)});
+$$('#nav button').forEach(b=>b.onclick=()=>{initAudio();arrive(b.dataset.go)});
 $$('.door-btn').forEach(b=>b.onclick=()=>travel(b.dataset.to));
+
+/* ================= THE ENDING: a film-style finale ================= */
+const FIN={on:false,stage:0,t:[],raf:0,y:0,speed:36,fast:false,seen:false,music:false,drag:null};
+const SND_CREDITS=[['Four Voices Whispering','freesound_community'],['Sigh (Female)','freesound_community'],['Zombie Moan','freesound_community'],['Wood Crack','freesound_community'],['Cloth Tearing','freesound_community'],['Heart Monitor Beep','freesound_community'],['Lock and Key','freesound_community'],['Demon Voice Growling','phatphrogstudio'],['Horse Neighing','ribhavagrawal'],['Removing Nail from Board','audiopapkin'],['Small Scissors','audiopapkin'],['Scissors','kuzu420'],['Scary Woman Scream','virtual_vibes'],['Woman Crying Softly','freeeverythingxx'],['Door Creaking','Dragon Studio'],['Dropping a Coin','Dragon Studio']];
+function fnWait(ms){ return new Promise(r=>FIN.t.push(setTimeout(r,ms))) }
+function fnClear(){ FIN.t.forEach(clearTimeout); FIN.t=[]; cancelAnimationFrame(FIN.raf) }
+function inkWords(el,txt,step,d0){ txt.split(' ').forEach((w,i,a)=>{ const sp=document.createElement('span'); sp.className='w'; sp.textContent=w; sp.style.animationDelay=((d0||0)+i*step).toFixed(2)+'s'; el.appendChild(sp); if(i<a.length-1) el.appendChild(document.createTextNode(' ')) }) }
+function heartbeat(){ if(!A.ctx||lit) return; const t=now(); blip('sine',60,.6,.005,.3,A.master,t,38); blip('sine',54,.45,.005,.34,A.master,t+.27,34) }
+function boom(){ if(!A.ctx||lit) return; const t=now(); blip('sine',64,1,.004,2.8,A.master,t,28); blip('triangle',128,.22,.004,1.3,A.master,t,56); puff('lowpass',360,.75,.004,1.7,A.master,t); clip('sfx-crack1',.55,{rate:.5}) }
+function buildRoll(){
+  const cites=$$('#exit details.src p').filter(p=>!p.classList.contains('credit-line')&&!/^(Cella Terroris|Sound effects)/.test(p.textContent.trim())).map(p=>`<p>${p.innerHTML}</p>`).join('');
+  const learn=$$('#exit .learned div').map(d=>`<div>${d.innerHTML}</div>`).join('');
+  const fig=(img,label,line,where)=>`<figure><img src="${img}" alt="" loading="eager"><figcaption><b>${label}</b><span>${line}</span><small>${where}</small></figcaption></figure>`;
+  return `<div class="fn-head"><p class="fn-k">A Multimedia Art Project</p><p class="fn-k2">Art History (15th Century to Present) · BSDSBA 2028</p></div>
+  <h4>Created by</h4><p class="nm">Meribeth Araña</p><p class="nm">Palak Lakhani</p><p class="nm">Mico Uy</p>
+  <h4>Narrated by</h4><p class="nm">Mico Uy</p>
+  <h4>The rooms</h4><div class="fn-works">${fig('fuseli.jpg',SIGN.r1[0],'Henry Fuseli, <i>The Nightmare</i>, 1781','Detroit Institute of Arts')}${fig('munch.jpg',SIGN.r2[0],'Edvard Munch, <i>The Child and Death</i>, 1899','Kunsthalle Bremen')}${fig('kahlo.jpg',SIGN.r3[0],'Frida Kahlo, <i>The Broken Column</i>, 1944','Museo Dolores Olmedo, Mexico City')}</div>
+  <h4>For comparison</h4><div class="fn-works one">${fig('sebastian.jpg','What Kahlo borrowed','Andrea Mantegna, <i>Saint Sebastian</i>, c. 1457–59','Kunsthistorisches Museum, Vienna')}</div>
+  <h4>Three ways of seeing</h4><div class="fn-learn">${learn}</div>
+  <h4>Works cited</h4><div class="fn-cited">${cites}</div>
+  <h4>Sound</h4><div class="fn-snd">${SND_CREDITS.map(([t,c])=>`<p>“${t}”<span>${c}</span></p>`).join('')}</div><p class="sub">Sound effects via Pixabay. Background drones are generated in the browser.</p>
+  <h4>Music</h4><p class="nm sm">An original music-box lullaby, composed in code for this project</p>
+  <h4>Made with</h4><p class="sub">Research, analysis and writing are our own.<br>The interactive code was built with the assistance of Claude, an AI tool.</p>
+  <h4>Inspired by</h4><p class="nm sm">teamLab Planets, Tokyo</p>
+  <p class="sub fn-fine">Images are used for non-commercial educational purposes and credited to their collections.</p>
+  <div class="fn-last"><p class="fn-logo">Cella Terroris</p><p class="fn-k">The chamber of terror</p></div>
+  <button class="btn fn-cont" id="fnCont">Continue</button>` }
+async function finale(){ if(FIN.on) return; FIN.on=true; FIN.seen=true; FIN.music=false; fnClear();
+  const F=$('#finale'), tx=$('#fnText'); stopNarration(); closeModals(); $$('.dialog.on').forEach(d=>d.classList.remove('on'));
+  initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume(); stopScene();
+  $('#fnRoll').innerHTML=buildRoll(); $('#fnCont').onclick=fnQuestion; $('#fnRoll').style.transform='';
+  F.className='finale on intro'; tx.className='fn-stage'; tx.innerHTML=''; $('#fnTitle').className='fn-title'; $('#fnCrawl').className='fn-crawl'; FIN.stage=1;
+  try{ $('#fnSkip').focus({preventScroll:true}) }catch(e){}
+  await fnWait(1500); heartbeat(); await fnWait(1000); heartbeat(); await fnWait(1200); if(FIN.stage!==1) return;
+  tx.innerHTML='<div class="fn-line"></div>'; inkWords(tx.firstChild,'You made it out.',.24); tx.classList.add('show'); await fnWait(4200); if(FIN.stage!==1) return;
+  tx.classList.remove('show'); await fnWait(1600); if(FIN.stage!==1) return;
+  tx.innerHTML='<div class="fn-line"></div>'; const ln=tx.firstChild; inkWords(ln,'Fuseli, Munch and Kahlo didn’t hide what hurt.',.13); const l2=document.createElement('span'); l2.className='l2'; inkWords(l2,'They painted it.',.2,2.2); ln.appendChild(l2);
+  tx.classList.add('show'); await fnWait(6200); if(FIN.stage!==1) return; tx.classList.remove('show'); await fnWait(1700); if(FIN.stage!==1) return;
+  fnTitle() }
+function fnMusic(){ if(FIN.music||lit) return; FIN.music=true; if(SOUND.finale) SOUND.finale() }
+function fnTitle(){ FIN.stage=2; fnClear(); $('#fnText').classList.remove('show'); boom(); $('#fnTitle').classList.add('show'); FIN.t.push(setTimeout(fnMusic,1200));
+  FIN.t.push(setTimeout(()=>{ $('#fnTitle').classList.remove('show'); FIN.t.push(setTimeout(fnCrawl,1900)) },6000)) }
+function fnCrawl(){ FIN.stage=3; fnClear(); fnMusic(); const F=$('#finale'), cr=$('#fnCrawl'), roll=$('#fnRoll'); $('#fnText').classList.remove('show'); $('#fnTitle').classList.remove('show');
+  F.classList.remove('intro'); F.classList.add('crawl'); cr.classList.add('show');
+  if(reduce){ cr.classList.add('static'); return }
+  FIN.y=innerHeight*.9; let last=performance.now();
+  const step=t=>{ const dt=Math.min(.05,(t-last)/1000); last=t; if(!FIN.drag) FIN.y-=(FIN.fast?FIN.speed*6:FIN.speed)*dt;
+    FIN.y=Math.min(FIN.y,innerHeight*.9); roll.style.transform=`translateY(${FIN.y}px)`;
+    if(FIN.y+roll.offsetHeight<innerHeight*.42) return fnQuestion(); FIN.raf=requestAnimationFrame(step) };
+  FIN.raf=requestAnimationFrame(step) }
+function fnQuestion(){ if(FIN.stage===4) return; FIN.stage=4; fnClear(); FIN.fast=false; const F=$('#finale'); $('#fnCrawl').classList.remove('show'); F.classList.remove('crawl');
+  FIN.t.push(setTimeout(()=>{ go('exit'); F.classList.remove('on'); FIN.t.push(setTimeout(()=>{ F.className='finale'; FIN.on=false; FIN.stage=0 },1700)) },1500)) }
+function fnSkip(){ if(FIN.stage===1||FIN.stage===2) fnCrawl(); else if(FIN.stage===3) fnQuestion() }
+$('#fnSkip').onclick=e=>{ e.stopPropagation(); fnSkip() };
+$('#fnAgain').onclick=()=>finale();
+function arrive(to){ if(to==='exit'&&KEYS.r1&&KEYS.r2&&KEYS.r3&&!FIN.seen) finale(); else go(to) }
+/* hold to speed up, drag or scroll to read at your own pace */
+(()=>{ const F=$('#finale');
+  F.addEventListener('pointerdown',e=>{ if(FIN.stage!==3||e.target.closest('button,a')) return; FIN.drag={y0:e.clientY,yy:FIN.y,moved:false}; FIN.fast=true });
+  F.addEventListener('pointermove',e=>{ const d=FIN.drag; if(!d) return; const dy=e.clientY-d.y0; if(Math.abs(dy)>6){ d.moved=true; FIN.fast=false; FIN.y=d.yy+dy } });
+  const up=()=>{ FIN.drag=null; FIN.fast=false }; F.addEventListener('pointerup',up); F.addEventListener('pointercancel',up); F.addEventListener('pointerleave',up);
+  F.addEventListener('wheel',e=>{ if(FIN.stage!==3||$('#fnCrawl').classList.contains('static')) return; e.preventDefault(); FIN.y-=e.deltaY },{passive:false});
+  document.addEventListener('keydown',e=>{ if(!FIN.on) return; if(e.key===' '&&FIN.stage===3){ e.preventDefault(); FIN.fast=true } if(e.key==='ArrowDown'&&FIN.stage===3) FIN.y-=70; if(e.key==='ArrowUp'&&FIN.stage===3) FIN.y+=70 });
+  document.addEventListener('keyup',e=>{ if(e.key===' ') FIN.fast=false });
+})();
+
 /* replay: this room only (its key and findings reset), or the whole game */
 const replayAsk=()=>{ const inRoom=['r1','r2','r3'].includes(current), rb=$('#rpRoom'); rb.hidden=!inRoom;
   if(inRoom) rb.textContent='Replay this room: '+SIGN[current][0];
@@ -990,7 +1121,7 @@ $('#again').onclick=()=>{ try{history.replaceState(null,'',location.pathname+loc
 $('#mute').onclick=e=>{ A.muted=!A.muted; initAudio(); if(A.master) A.master.gain.setTargetAtTime(A.muted?0:(gentle?.45:.9),now(),.2); e.currentTarget.textContent=A.muted?'Sound off':'Sound on'; e.currentTarget.setAttribute('aria-pressed',A.muted) };
 document.addEventListener('visibilitychange',()=>{ if(A.ctx) document.hidden?A.ctx.suspend():A.ctx.resume() });
 document.addEventListener('keydown',e=>{
-  if($('.modal.on')||$('.dialog.on')||e.target.tagName==='TEXTAREA') return;
+  if(FIN.on||$('.modal.on')||$('.dialog.on')||e.target.tagName==='TEXTAREA') return;
   const R=e.key==='ArrowRight'||e.key==='Right', L=e.key==='ArrowLeft'||e.key==='Left';
   if(current==='corridor'){ if(R||e.key==='Enter'){e.preventDefault();openDoor()} else if(L){e.preventDefault();corridorBack()} return }
   const i=ORDER.indexOf(current); if(i<1) return;
@@ -1070,9 +1201,10 @@ $('#lightsBtn').onclick=()=>{ if(lit){setLit(false); if(SOUND[current]) SOUND[cu
 $('#stay').onclick=()=>$('#dlg').classList.remove('on');
 $('#toExit').onclick=()=>{ $('#dlg').classList.remove('on'); go('exit') };
 $('#resume').onclick=()=>{ $('#dlg').classList.remove('on'); setLit(false); if(SOUND[current]) SOUND[current]() };
-document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('#dlgReplay').classList.contains('on')) $('#rpNo').click(); else if($('#dlg').classList.contains('on')) $('#stay').click(); else closeModals() });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(FIN.on){ fnSkip(); return } if($('#dlgReplay').classList.contains('on')) $('#rpNo').click(); else if($('#dlg').classList.contains('on')) $('#stay').click(); else closeModals() });
 
 const ROOM={};
+ROOM.exit={ enter(){ const q=$('#exitQ'); q.innerHTML=''; inkWords(q,q.dataset.t,.13,.6) } };
 
 /* lives: 3 per room. A wrong tool or wrong answer costs one; at zero the room starts over.
    Every delayed step in a room runs through later(), so a restart cancels anything still pending. */
@@ -1475,6 +1607,7 @@ RESET.r3=()=>{ EP.r3++; $('#r3').classList.remove('solved'); Object.assign(R3,{p
 let saved=''; try{saved=localStorage.getItem('hg-reflect')||''}catch(e){}
 $('#answer').value=saved;
 $('#leave').onclick=()=>{ try{localStorage.setItem('hg-reflect',$('#answer').value)}catch(e){} $('#reply').hidden=false;
+  const ta=$('#answer'), v=ta.value.trim(); if(v){ const r=ta.getBoundingClientRect(), L=document.createElement('div'); L.className='lantern'; L.textContent=v.length>160?v.slice(0,160)+'…':v; L.style.cssText=`left:${r.left}px;top:${r.top+8}px;width:${r.width}px`; document.body.appendChild(L); setTimeout(()=>L.remove(),6500); ta.value='' }
   if(A.scene&&current==='exit') [523.3,659.3,784].forEach((f,i)=>blip('sine',f,.06,.02,2.5,A.scene.g,now()+i*.25)) };
 }
 </script>
