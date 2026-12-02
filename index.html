@@ -245,6 +245,7 @@ body.inside .hud{display:flex}
 @keyframes tear{30%{stroke-dasharray:8 6}100%{stroke-dasharray:2 22;opacity:.15}}
 .strapguide{position:absolute;z-index:5;height:0;border-top:2.5px dashed #ff4b3a;filter:drop-shadow(0 0 3px #000);pointer-events:none;animation:pulse 1.6s ease-in-out infinite}
 .strapguide svg{position:absolute;left:-30px;top:-14px;width:26px;height:26px}
+.strapguide.v{height:auto;width:0;border-top:0;border-left:2.5px dashed #ff4b3a}.strapguide.v svg{left:-14px;top:-31px}
 .zonehint{position:absolute;z-index:8;border:2px dashed #fff;border-radius:4px;pointer-events:none;animation:pulse 1.2s ease-in-out infinite}
 .cmpobj{list-style:none;margin:6px 0 4px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
 .cmpobj li{position:relative;padding:4px 0 4px 26px;font-size:17px}
@@ -425,7 +426,10 @@ body.inside .hud{display:flex}
 .finale{position:fixed;inset:0;z-index:300;background:#000;color:#efe4cf;opacity:0;pointer-events:none;transition:opacity 1.6s ease;overflow:hidden;user-select:none;-webkit-user-select:none}
 .finale.on{opacity:1;pointer-events:auto}
 .fn-stage{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:0 8vw;font-family:"Cormorant Garamond",Garamond,serif;font-style:italic;font-size:clamp(30px,4.3vw,60px);line-height:1.25;opacity:0;transition:opacity 1.4s ease}
-.fn-stage.show{opacity:1}.fn-line{max-width:22ch}.fn-stage .l2{display:block;margin-top:.35em;color:#e6493b;text-shadow:0 0 22px #8f2219}
+.fn-stage.show{opacity:1}.fn-stage{text-shadow:0 0 26px #000,0 0 8px #000}
+.fn-line{grid-area:1/1;max-width:24ch;text-wrap:balance;transition:opacity .7s ease,filter .7s ease}.fn-line.out{opacity:0;filter:blur(5px)}.fn-line.red{color:#e6493b;text-shadow:0 0 24px #8f2219,0 0 8px #000}
+.fn-bg{position:absolute;inset:0;background:center/contain no-repeat;opacity:0;transition:opacity 1.8s ease;filter:brightness(.55) saturate(.85) blur(1px)}.fn-bg.show{opacity:.42;animation:kb 10s ease-out forwards}
+@keyframes kb{from{transform:scale(1.03)}to{transform:scale(1.13)}}@media(prefers-reduced-motion:reduce){.fn-bg.show{animation:none}}.fn-stage .l2{display:block;margin-top:.35em;color:#e6493b;text-shadow:0 0 22px #8f2219}
 .fn-stage .w,.exit-hero .q .w{display:inline-block;opacity:0;filter:blur(8px);transform:translateY(6px);animation:ink 1.1s cubic-bezier(.2,.7,.2,1) forwards}
 .fn-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;opacity:0;transition:opacity 2s ease}
 .fn-title.show{opacity:1}
@@ -679,7 +683,7 @@ body.lit .room::before{display:none}
       <summary>Credits and sources</summary>
       <p>Cella Terroris (originally proposed as The Haunted Gallery): a Multimedia Art Project by Meribeth Araña, Palak Lakhani and Mico Uy (BSDSBA 2028), Art History (15th Century to Present). Research, analysis and writing are our own; the interactive code was built with the assistance of Claude, an AI tool.</p>
       <p class="credit-line">Narrated by <b>Mico Uy</b></p>
-      <p>Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Foyer music: an original music-box lullaby composed in code for this project. Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo. Images are used for non-commercial educational purposes and credited to their collections.</p>
+      <p>Sound effects via Pixabay: “Four Voices Whispering,” “Sigh (Female),” “Zombie Moan,” “Wood Crack,” “Cloth Tearing,” “Heart Monitor Beep” and “Lock and Key” (freesound_community); “Demon Voice Growling” (phatphrogstudio); “Horse Neighing” (ribhavagrawal); “Removing Nail from Board” and “Small Scissors” (audiopapkin); “Scissors” (kuzu420); “Scary Woman Scream” (virtual_vibes); “Woman Crying Softly” (freeeverythingxx); “Door Creaking” and “Dropping a Coin” (Dragon Studio). Foyer music: an original music-box lullaby composed in code for this project. Background drones are generated in the browser. Inspired by teamLab Planets, Tokyo; <i>Amateur Surgeon</i> (Mediatonic for Adult Swim, 2008); and <i>Mystery Case Files: Ravenhearst</i> (Big Fish Games, 2006). Images are used for non-commercial educational purposes and credited to their collections.</p>
       <p>Fuseli, Henry. <i>The Nightmare</i>. 1781. Oil on canvas, 101.7 × 127.1 cm. Detroit Institute of Arts.</p>
       <p>Munch, Edvard. <i>The Child and Death</i>. 1899. Oil on canvas, 100 × 90 cm. Kunsthalle Bremen.</p>
       <p>Kahlo, Frida. <i>The Broken Column</i>. 1944. Oil on canvas mounted on Masonite, 39.8 × 30.5 cm. Museo Dolores Olmedo, Mexico City.</p>
@@ -746,6 +750,7 @@ body.lit .room::before{display:none}
 </div></div>
 
 <div class="finale" id="finale" aria-live="polite">
+  <div class="fn-bg"></div><div class="fn-bg"></div>
   <div class="fn-stage" id="fnText"></div>
   <div class="fn-title" id="fnTitle"><h2>Cella Terroris</h2><p>The chamber of terror</p></div>
   <div class="fn-crawl" id="fnCrawl"><div class="fn-roll" id="fnRoll"></div></div>
@@ -778,7 +783,7 @@ let gentle=false, current='foyer', lit=false;
 
 /* ================= AUDIO ================= */
 /* the opening narration and foyer music start downloading right away; they play after the first click */
-const PRE={}, BUF={}; ['narration','music-foyer'].forEach(n=>{ PRE[n]=fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>null) });
+const PRE={}, BUF={}; ['narration','music-foyer','narration-end','narration-q'].forEach(n=>{ PRE[n]=fetch(n+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>null) });
 function getBuf(n){ if(BUF[n]) return Promise.resolve(BUF[n]); return PRE[n].then(b=>b&&A.ctx?A.ctx.decodeAudioData(b.slice(0)):null).then(x=>{ if(x) BUF[n]=x; return x }).catch(()=>null) }
 const NARR={src:null,g:null};
 const A={ctx:null,master:null,noise:null,scene:null,muted:false,scream:null,clips:{}};
@@ -1063,26 +1068,38 @@ function buildRoll(){
   <h4>Sound</h4><div class="fn-snd">${SND_CREDITS.map(([t,c])=>`<p>“${t}”<span>${c}</span></p>`).join('')}</div><p class="sub">Sound effects via Pixabay. Background drones are generated in the browser.</p>
   <h4>Music</h4><p class="nm sm">An original music-box lullaby, composed in code for this project</p>
   <h4>Made with</h4><p class="sub">Research, analysis and writing are our own.<br>The interactive code was built with the assistance of Claude, an AI tool.</p>
-  <h4>Inspired by</h4><p class="nm sm">teamLab Planets, Tokyo</p>
+  <h4>Inspired by</h4><p class="nm sm">teamLab Planets, Tokyo</p><p class="nm sm" style="margin-top:14px">Amateur Surgeon</p><p class="sub" style="margin-top:0">Mediatonic for Adult Swim, 2008</p><p class="nm sm" style="margin-top:14px">Mystery Case Files: Ravenhearst</p><p class="sub" style="margin-top:0">Big Fish Games, 2006</p>
   <p class="sub fn-fine">Images are used for non-commercial educational purposes and credited to their collections.</p>
   <div class="fn-last"><p class="fn-logo">Cella Terroris</p><p class="fn-k">The chamber of terror</p></div>
   <button class="btn fn-cont" id="fnCont">Continue</button>` }
-async function finale(){ if(FIN.on) return; FIN.on=true; FIN.seen=true; FIN.music=false; fnClear();
+async function finale(){ if(FIN.on) return; FIN.on=true; FIN.seen=true; FIN.music=false; fnClear(); fnVoiceStop(); endBg(null);
   const F=$('#finale'), tx=$('#fnText'); stopNarration(); closeModals(); $$('.dialog.on').forEach(d=>d.classList.remove('on'));
   initAudio(); if(A.ctx&&A.ctx.state==='suspended') A.ctx.resume(); stopScene();
   $('#fnRoll').innerHTML=buildRoll(); $('#fnCont').onclick=fnQuestion; $('#fnRoll').style.transform='';
   F.className='finale on intro'; tx.className='fn-stage'; tx.innerHTML=''; $('#fnTitle').className='fn-title'; $('#fnCrawl').className='fn-crawl'; FIN.stage=1;
   try{ $('#fnSkip').focus({preventScroll:true}) }catch(e){}
-  await fnWait(1500); heartbeat(); await fnWait(1000); heartbeat(); await fnWait(1200); if(FIN.stage!==1) return;
-  tx.innerHTML='<div class="fn-line"></div>'; inkWords(tx.firstChild,'You made it out.',.24); tx.classList.add('show'); await fnWait(4200); if(FIN.stage!==1) return;
-  tx.classList.remove('show'); await fnWait(1600); if(FIN.stage!==1) return;
-  tx.innerHTML='<div class="fn-line"></div>'; const ln=tx.firstChild; inkWords(ln,'Fuseli, Munch and Kahlo didn’t hide what hurt.',.13); const l2=document.createElement('span'); l2.className='l2'; inkWords(l2,'They painted it.',.2,2.2); ln.appendChild(l2);
-  tx.classList.add('show'); await fnWait(6200); if(FIN.stage!==1) return; tx.classList.remove('show'); await fnWait(1700); if(FIN.stage!==1) return;
-  fnTitle() }
+  await fnWait(1400); heartbeat(); await fnWait(1000); heartbeat(); await fnWait(700); if(FIN.stage!==1) return;
+  /* Mico's closing lines; the words ink in as he says them (they still play, silently, if the recording can't load) */
+  const buf=await getBuf('narration-end'); if(FIN.stage!==1) return;
+  if(buf&&A.ctx){ const v=A.ctx.createBufferSource(); v.buffer=buf; const g=gain(1,A.master); v.connect(g); v.start(now()+.05); FIN.voice={v,g} }
+  END_CUES.forEach(([at,dur,txt,x])=>FIN.t.push(setTimeout(()=>endCue(txt,dur,x),at*1000)));
+  FIN.t.push(setTimeout(()=>endCue(null),END_LEN*1000)); FIN.t.push(setTimeout(fnTitle,(END_LEN+.9)*1000)) }
+/* seconds into Mico's recording: when each line starts, how long he takes to say it, and what glows behind it */
+const END_CUES=[[1.15,1.45,'You made it out.'],[3.6,1.0,'They never did.','red'],[5.7,3.6,'Fuseli gave his nightmares a body.','fuseli.jpg'],
+  [10.2,4.0,'Munch painted the silence after a death.','munch.jpg'],[15.0,4.6,'Kahlo opened herself so we could see the pain.','kahlo.jpg'],
+  [20.9,2.4,'They didn’t hide what hurt.'],[24.15,1.8,'They painted it.','red']], END_LEN=27.2;
+function endBg(src){ const L=$$('#finale .fn-bg'), cur=L.find(l=>l.classList.contains('show')); L.forEach(l=>l.classList.remove('show')); if(!src) return;
+  const nx=L.find(l=>l!==cur)||L[0]; nx.style.backgroundImage=`url(${src})`; void nx.offsetWidth; nx.classList.add('show') }
+function endCue(txt,dur,x){ const tx=$('#fnText'); tx.classList.add('show');
+  tx.querySelectorAll('.fn-line:not(.out)').forEach(o=>{ o.classList.add('out'); setTimeout(()=>o.remove(),900) });
+  if(!txt){ endBg(null); return }
+  const ln=document.createElement('div'); ln.className='fn-line'+(x==='red'?' red':''); inkWords(ln,txt,Math.max(.08,dur*.8/txt.split(' ').length)); tx.appendChild(ln);
+  endBg(x&&x.endsWith('.jpg')?x:null) }
+function fnVoiceStop(){ const v=FIN.voice; if(!v) return; FIN.voice=null; try{ const t=now(); v.g.gain.setTargetAtTime(0,t,.12); v.v.stop(t+.7) }catch(e){} }
 function fnMusic(){ if(FIN.music||lit) return; FIN.music=true; if(SOUND.finale) SOUND.finale() }
 function fnTitle(){ FIN.stage=2; fnClear(); $('#fnText').classList.remove('show'); boom(); $('#fnTitle').classList.add('show'); FIN.t.push(setTimeout(fnMusic,1200));
   FIN.t.push(setTimeout(()=>{ $('#fnTitle').classList.remove('show'); FIN.t.push(setTimeout(fnCrawl,1900)) },6000)) }
-function fnCrawl(){ FIN.stage=3; fnClear(); fnMusic(); const F=$('#finale'), cr=$('#fnCrawl'), roll=$('#fnRoll'); $('#fnText').classList.remove('show'); $('#fnTitle').classList.remove('show');
+function fnCrawl(){ FIN.stage=3; fnClear(); fnVoiceStop(); endBg(null); $('#fnText').innerHTML=''; fnMusic(); const F=$('#finale'), cr=$('#fnCrawl'), roll=$('#fnRoll'); $('#fnText').classList.remove('show'); $('#fnTitle').classList.remove('show');
   F.classList.remove('intro'); F.classList.add('crawl'); cr.classList.add('show');
   if(reduce){ cr.classList.add('static'); return }
   FIN.y=innerHeight*.9; let last=performance.now();
@@ -1090,7 +1107,7 @@ function fnCrawl(){ FIN.stage=3; fnClear(); fnMusic(); const F=$('#finale'), cr=
     FIN.y=Math.min(FIN.y,innerHeight*.9); roll.style.transform=`translateY(${FIN.y}px)`;
     if(FIN.y+roll.offsetHeight<innerHeight*.42) return fnQuestion(); FIN.raf=requestAnimationFrame(step) };
   FIN.raf=requestAnimationFrame(step) }
-function fnQuestion(){ if(FIN.stage===4) return; FIN.stage=4; fnClear(); FIN.fast=false; const F=$('#finale'); $('#fnCrawl').classList.remove('show'); F.classList.remove('crawl');
+function fnQuestion(){ if(FIN.stage===4) return; FIN.stage=4; fnClear(); fnVoiceStop(); FIN.fast=false; FIN.whisper=true; const F=$('#finale'); $('#fnCrawl').classList.remove('show'); F.classList.remove('crawl');
   FIN.t.push(setTimeout(()=>{ go('exit'); F.classList.remove('on'); FIN.t.push(setTimeout(()=>{ F.className='finale'; FIN.on=false; FIN.stage=0 },1700)) },1500)) }
 function fnSkip(){ if(FIN.stage===1||FIN.stage===2) fnCrawl(); else if(FIN.stage===3) fnQuestion() }
 $('#fnSkip').onclick=e=>{ e.stopPropagation(); fnSkip() };
@@ -1204,7 +1221,9 @@ $('#resume').onclick=()=>{ $('#dlg').classList.remove('on'); setLit(false); if(S
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(FIN.on){ fnSkip(); return } if($('#dlgReplay').classList.contains('on')) $('#rpNo').click(); else if($('#dlg').classList.contains('on')) $('#stay').click(); else closeModals() });
 
 const ROOM={};
-ROOM.exit={ enter(){ const q=$('#exitQ'); q.innerHTML=''; inkWords(q,q.dataset.t,.13,.6) } };
+ROOM.exit={ enter(){ const q=$('#exitQ'); q.innerHTML='';
+  if(FIN.whisper){ FIN.whisper=false; inkWords(q,q.dataset.t,.42,1.35); getBuf('narration-q').then(buf=>{ if(!buf||current!=='exit'||!A.ctx) return; const v=A.ctx.createBufferSource(); v.buffer=buf; v.connect(gain(1,A.master)); v.start(now()+.3) }) }
+  else inkWords(q,q.dataset.t,.13,.6) } };
 
 /* lives: 3 per room. A wrong tool or wrong answer costs one; at zero the room starts over.
    Every delayed step in a room runs through later(), so a restart cancels anything still pending. */
@@ -1458,7 +1477,7 @@ function pullOut(n){
 }
 function inRect(fx,fy,l,t,w,h){ return fx>=l&&fx<=l+w&&fy>=t&&fy<=t+h }
 const STRAPS=[[32,31,7,13],[55.5,31,7.5,13],[33,40,30,4.5],[26,44,8,6],[61,44,8,6],[28,55.5,38,4.5],[28,62,38,4.5],[28,67.5,38,6]];
-const CUTS=STRAPS.filter(([l,t,w,h])=>w>h&&t>50);
+const CUTS=[[32,54,3,22.5]];  /* one cut down her side, across the three bands round her waist */
 
 /* stitching: trace the zigzag along her column, point to point; straying off the line costs a life */
 const STITCH=[[46.5,26],[53,31],[42,36],[57,41],[41.5,46],[57,51],[42,56],[56.5,61],[43,66],[55.5,71],[45,75]];
@@ -1468,7 +1487,7 @@ function drawStitch(live){
   box.innerHTML=STITCH.map((p,k)=>`<i class="sp ${k<=ST.i?'done':k===ST.i+1?'next':''}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join('')+
     `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="route" points="${route.map(p=>p.join(',')).join(' ')}"/><polyline class="thread" points="${reached.map(p=>p.join(',')).join(' ')}"/>${live&&ST.i>=0?`<line class="live" x1="${STITCH[ST.i][0]}" y1="${STITCH[ST.i][1]}" x2="${live[0]}" y2="${live[1]}"/>`:''}</svg>`;
 }
-function onToolChange(r,t){ if(r!=='r3') return; $$('#c3 .strapguide').forEach(x=>x.remove()); if(t==='shears'&&!R3.tried.brace){ CUTS.forEach(([l,t2,w,h])=>{ const z=document.createElement('div'); z.className='strapguide'; z.style.cssText=`left:${l}%;top:${t2+h/2}%;width:${w}%`; z.innerHTML=ICON.shears; $('#c3').appendChild(z) }); toast('r3','Cut the brace.','Press on a dashed line, then drag along it like real scissors.',3600) } const on=t==='needle'&&!ST.busy; $('#stitch').hidden=!on; if(on){ drawStitch(); if(!R3.tried.column) toast('r3','Stitch her up.',ST.i<0?'Press the glowing point at the top, then drag along the dashed line.':'Continue from your last stitch.',3600) } }
+function onToolChange(r,t){ if(r!=='r3') return; $$('#c3 .strapguide').forEach(x=>x.remove()); if(t==='shears'&&!R3.tried.brace){ CUTS.forEach(([l,t2,w,h])=>{ const z=document.createElement('div'), v=h>w; z.className='strapguide'+(v?' v':''); z.style.cssText=v?`left:${l+w/2}%;top:${t2}%;height:${h}%`:`left:${l}%;top:${t2+h/2}%;width:${w}%`; z.innerHTML=ICON.shears; $('#c3').appendChild(z) }); toast('r3','Cut down her side.','Press at the top of the red dashed line, then drag straight down, like real scissors.',3600) } const on=t==='needle'&&!ST.busy; $('#stitch').hidden=!on; if(on){ drawStitch(); if(!R3.tried.column) toast('r3','Stitch her up.',ST.i<0?'Press the glowing point at the top, then drag along the dashed line.':'Continue from your last stitch.',3600) } }
 function stitchFail(){ ST.active=false; drawStitch(); hurt(false); wrong('r3','Off the line.','Follow the dashed line to the next glowing point.') }
 function stitchDone(){
   ST.busy=true; ST.active=false; drawStitch(); if(!clip('sfx-thread',.8)) SFX.find.r3(); painDip(25); toast('r3','Stitched…','',1800);
@@ -1497,11 +1516,11 @@ function stitchDone(){
       if(dpx<24){ if(ST.i<0){ ST.i=0; blip('triangle',520,.08,.005,.25) } ST.active=true; try{c.setPointerCapture(e.pointerId)}catch(x){} drawStitch(); return }
       if(onCol) toast('r3','Start at the glowing point.','Then drag along the dashed line.',2600); else fail('r3','Nothing to stitch there.','The wound is the column down her middle.'); return }
     if(t==='pliers') fail('r3','Missed.','Grab a nail head, then pull along its arrow.');
-    else if(t==='shears'){ if(R3.tried.brace) return; if(strap) startCut(e,b,strap,c); else if(anyStrap) toast('r3','Not this strap.','Cut on one of the red dashed lines.',2600); else fail('r3','Nothing to cut there.','Press on a red dashed line, then drag along it.') }
+    else if(t==='shears'){ if(R3.tried.brace) return; if(strap) startCut(e,b,strap,c); else if(anyStrap) toast('r3','Not there.','Cut along the red dashed line on her side.',2600); else fail('r3','Nothing to cut there.','Press at the top of the red dashed line, then drag down.') }
     else if(t==='hand') holdOn(c,e,1100,()=>fail('r3','Don’t turn away from her.','Not this tool. Nothing is on the back.'));
   });
 })();
-/* cutting: press on a strap and drag along it like real scissors; slipping off the strap costs a life */
+/* cutting: press at the top of the line on her side and drag down like real scissors; slipping off costs a life */
 const CUT={on:false};
 function startCut(e,b,st,c){
   if(CUT.on||R3.tried.brace) return; const vertical=st[3]>st[2];
@@ -1509,7 +1528,7 @@ function startCut(e,b,st,c){
   const s=document.createElement('div'); s.className='snip'; s.innerHTML=ICON.shears; s.style.transition='none'; s.style.left=x+'px'; s.style.top=y+'px'; c.appendChild(s);
   const cut=document.createElement('div'); cut.className='cut'; cut.style.left=x+'px'; cut.style.top=y+'px'; cut.style.width='0px'; c.appendChild(cut);
   Object.assign(CUT,{on:true,st,vertical,x0:x,y0:y,len,thick,s,cut,last:0,c}); try{c.setPointerCapture(e.pointerId)}catch(x2){} SFX.snip();
-  toast('r3','Cut along the line.','Keep dragging. Don’t slip off the strap.',2600);
+  toast('r3','Cut along the line.','Keep dragging down. Don’t slip off the line.',2600);
 }
 function moveCut(e){ if(!CUT.on) return; const b=CUT.c.getBoundingClientRect(), x=e.clientX-b.left, y=e.clientY-b.top;
   const along=CUT.vertical?y-CUT.y0:x-CUT.x0, off=Math.abs(CUT.vertical?x-CUT.x0:y-CUT.y0);
@@ -1522,8 +1541,8 @@ function endCut(done,slipped){ if(!CUT.on) return; CUT.on=false; CUT.s.remove();
   if(done){ hurt(true); setPain(R3.pain+5); fail('r3','Without it, she can’t stand.','The strap holds. The brace stays.');
     if(!R3.tried.brace){ R3.tried.brace=true; tick('r3','brace','fail'); retireTool('shears'); check3() } return }
   CUT.cut.remove();
-  if(slipped){ hurt(false); wrong('r3','You slipped off the strap.','Keep the shears on the dashed line as you drag.') }
-  else toast('r3','Not cut through.','Press on a strap and drag all the way along it.',2600) }
+  if(slipped){ hurt(false); wrong('r3','You slipped off the line.','Keep the shears on the dashed line as you drag.') }
+  else toast('r3','Not cut through.','Start at the top of the dashed line and drag all the way down.',2600) }
 (()=>{ const c=$('#c3'); c.addEventListener('pointermove',moveCut); c.addEventListener('pointerup',()=>endCut(false,false)); c.addEventListener('pointercancel',()=>endCut(false,false)) })();
 /* once a fix has been tried, its tool is retired so the player moves on */
 function retireTool(t){ const b=$(`.belt[data-room="r3"] [data-tool="${t}"]`); if(b){ b.disabled=true; b.title='Already tried' } if(TOOL.r3===t) setTool('r3','hand') }
@@ -1593,7 +1612,7 @@ ROOM.r3={
     if(!hintStage('r3',k)){ toast('r3','Hint',CL[k]+' (Ask again to be shown where.)',5200); return }
     if(k==='nails'){ setTool('r3','pliers'); const n=nailEls.find(n=>!n.classList.contains('out')); if(n){ n.classList.add('hint'); later('r3',3500,()=>n.classList.remove('hint')) } toast('r3','This one.','Pull it along its arrow, all the way.',3500) }
     else if(k==='column') setTool('r3','needle');
-    else if(k==='brace'){ setTool('r3','shears'); const c=$('#c3'); STRAPS.forEach(([l,t,w,h])=>{ const z=document.createElement('div'); z.className='zonehint'; z.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%`; c.appendChild(z); setTimeout(()=>z.remove(),3600) }); toast('r3','The straps.','Click any white strap with the shears.',3500) } }
+    else if(k==='brace'){ setTool('r3','shears'); const c=$('#c3'); CUTS.forEach(([l,t,w,h])=>{ const z=document.createElement('div'); z.className='zonehint'; z.style.cssText=`left:${l-2}%;top:${t}%;width:${w+4}%;height:${h}%`; c.appendChild(z); setTimeout(()=>z.remove(),3600) }); toast('r3','The brace.','With the shears, press at the top of the dashed line on her side and drag down.',3500) } }
 };
 RESET.r3=()=>{ EP.r3++; $('#r3').classList.remove('solved'); Object.assign(R3,{pulled:0,returned:false,tried:{nails:false,column:false,brace:false},ended:false,scanned:false,cmp:false}); R3.scan.cells.clear(); setPain(92);
   $('#nailLayer').innerHTML=''; nailEls.length=0; buildNails(); ST.i=-1; ST.active=false; ST.busy=false; $('#stitch').classList.remove('tear'); $('#stitch').hidden=true; HS.r3=null;
